@@ -1,0 +1,40 @@
+# Yasomi Image Search Engine
+
+Native Rust library shared by the Slint desktop and Flutter clients. No local server is required. Project code is GPL-3.0-or-later.
+
+## Current implementation
+
+- Version 1 JSON compatibility contract and strongly typed media, requests and errors.
+- Registry of 30 providers with truthful availability and capability flags.
+- API adapters for Openverse, NASA Image and Video Library, Art Institute of Chicago and Wikimedia Commons.
+- Progressive provider batches, concurrency limit of four, per-provider request spacing, cancellation, bounded JSON responses, duplicate request rejection and identifier deduplication.
+- Safe-only filtering defaults on; **unknown ratings are excluded**. NASA, Art Institute and Wikimedia do not provide safe ratings; explicitly enable unrated content to view their results.
+- SQLite migrations, local favorites, collections, preferences and bounded private-aware history.
+- HTTPS URL checks, redirect rejection, bounded media downloads, DNS-pinned public media addresses, create-new destination handling, raster magic validation, cancellation cleanup and SHA-256 receipts.
+- OAuth state/redirect transaction validation and desktop OS credential-vault access. A complete Pinterest connection is **not configured**: an approved app and separately deployed confidential OAuth service are required. No confidential secret is embedded.
+
+See [PROVIDERS.md](PROVIDERS.md), [docs/CONTRACT.md](docs/CONTRACT.md) and [docs/SECURITY.md](docs/SECURITY.md). Incomplete features are tracked explicitly in [docs/STATUS.md](docs/STATUS.md).
+
+## Build and test
+
+Requires Rust 1.95+ and a native linker/C++ build toolchain. Windows uses Visual Studio Build Tools; Linux also requires pkg-config and libdbus-1 development packages for Secret Service. SQLite is bundled. Lockfiles pin the resolved dependency graph.
+
+```sh
+cargo fmt --all --check
+cargo clippy --workspace --all-targets -- -D warnings
+cargo test --workspace --locked
+cargo build --release --locked
+cargo run --bin yasomi -- providers
+cargo run --bin yasomi -- openverse moon
+cargo run --bin yasomi -- nasa moon --include-unrated
+```
+
+Separate opt-in, quota-consuming API smoke test:
+
+```sh
+cargo test --test provider_fixtures live_provider_searches -- --ignored --nocapture
+```
+
+Recorded fixtures are public metadata retrieved December 1, 2026 for small `moon` searches. Their parser tests are offline tests; they are not a claim that the APIs remain available. Original creator/license metadata remains in the fixture responses.
+
+The engine exports Rust APIs from `yasomi_engine::api`. Each Flutter client supplies its own generated Flutter Rust Bridge wrapper. The optional `flutter` feature pins the shared FRB version. Native clients pin a tested Git revision; sibling path overrides are for local development only.

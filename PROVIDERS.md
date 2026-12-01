@@ -1,0 +1,50 @@
+# Provider compatibility
+
+Registry snapshot: 2026-12-01. Credential status does not mean an adapter exists. Only the native-search column describes implemented API search. Browser mode opens the provider homepage externally; it does not scrape or emulate platform features.
+
+| Provider | Status | Native search | Features / restrictions | Last successful live API test |
+| --- | --- | --- | --- | --- |
+| [Pinterest](https://www.pinterest.com) | Requires developer approval | No | Approved OAuth app and separate confidential authentication service required | Not tested |
+| [Tumblr](https://www.tumblr.com) | Browser only | No | API integration pending approved credentials and terms review | Not tested |
+| [Flickr](https://www.flickr.com) | Requires API key | No | API integration pending credentials | Not tested |
+| [Pixiv](https://www.pixiv.net) | Browser only | No | No unapproved private API or session-cookie access | Not tested |
+| [Safebooru](https://safebooru.org) | Browser only | No | API implementation pending verified terms and fixtures | Not tested |
+| [Danbooru](https://danbooru.donmai.us) | Browser only | No | API implementation pending terms and rating mapping | Not tested |
+| [Gelbooru](https://gelbooru.com) | Browser only | No | API implementation pending authorized access | Not tested |
+| [Yande.re](https://yande.re) | Browser only | No | API implementation pending terms and rating mapping | Not tested |
+| [Konachan](https://konachan.com) | Browser only | No | API implementation pending terms and rating mapping | Not tested |
+| [DeviantArt](https://www.deviantart.com) | Requires developer approval | No | OAuth application required; adapter not yet implemented | Not tested |
+| [ArtStation](https://www.artstation.com) | Browser only | No | Use external browser; no anti-bot bypass | Not tested |
+| [GIPHY](https://giphy.com) | Requires API key | No | Not integrated: requires approved client-side requests and dedicated grid | Not tested |
+| [KLIPY](https://klipy.com) | Requires API key | No | Not integrated: developer key and attribution compliance required | Not tested |
+| [Tenor](https://tenor.com) | Browser only | No | API discontinued June 30, 2026; external website only | Not tested |
+| [Imgur](https://imgur.com) | Requires developer approval | No | Approved API application needed; adapter pending | Not tested |
+| [Reddit](https://www.reddit.com) | Requires developer approval | No | Authorized API access required; adapter pending | Not tested |
+| [Lemmy](https://join-lemmy.org) | Browser only | No | Instance selection and moderation policy pending | Not tested |
+| [Wallhaven](https://wallhaven.cc) | Browser only | No | API adapter pending verified terms | Not tested |
+| [Wallpaper Abyss](https://wall.alphacoders.com) | Browser only | No | Approved API access not configured | Not tested |
+| [Unsplash](https://unsplash.com) | Requires API key | No | Approval, hotlinking and download tracking required; adapter pending | Not tested |
+| [Pexels](https://www.pexels.com) | Requires API key | No | API integration pending credentials | Not tested |
+| [Pixabay](https://pixabay.com) | Requires API key | No | API integration pending credentials | Not tested |
+| [500px](https://500px.com) | Browser only | No | No authorized current API configured | Not tested |
+| [Openverse](https://openverse.org) | Experimental | Yes | Anonymous API, conservative safe filter; preserve source attribution | 2026-12-01 HTTP 200; Rust smoke result in docs/STATUS.md |
+| [Wikimedia Commons](https://commons.wikimedia.org) | Experimental | Yes | No content rating: hidden in safe-only mode; per-file license required | 2026-12-01 HTTP 200; Rust smoke result in docs/STATUS.md |
+| [Internet Archive](https://archive.org) | Browser only | No | Adapter pending rights and item-file normalization | Not tested |
+| [The Metropolitan Museum of Art](https://www.metmuseum.org) | Browser only | No | v1.1 API migration verified; adapter pending | Not tested |
+| [Art Institute of Chicago](https://www.artic.edu) | Experimental | Yes | Public-domain images only; unrated images hidden by safe-only mode | 2026-12-01 HTTP 200; Rust smoke result in docs/STATUS.md |
+| [Smithsonian Open Access](https://www.si.edu) | Requires API key | No | API key required; adapter pending | Not tested |
+| [NASA Image and Video Library](https://images.nasa.gov) | Experimental | Yes | Unrated images hidden by safe-only mode; source usage rules apply | 2026-12-01 HTTP 200; Rust smoke result in docs/STATUS.md |
+
+## Verified official implementation references
+
+- Openverse: https://api.openverse.org/v1/ and https://docs.openverse.org/api/
+- NASA: https://api.nasa.gov/ and https://images.nasa.gov/docs/images.nasa.gov_api_docs.pdf
+- Art Institute: https://api.artic.edu/docs/
+- Wikimedia: https://www.mediawiki.org/wiki/API:Imageinfo and https://www.mediawiki.org/wiki/API:Search
+- Pinterest OAuth prerequisites: https://developer.pinterest.com/docs/getting-started/set-up-authentication-and-authorization/
+- Tenor sunset: https://support.google.com/tenor/answer/10455265
+- Met v1.1 migration: https://metmuseum.github.io/
+
+Current terms and approved credentials for the remaining adapters have not been fully reviewed. They are disabled for native searches. Native providers currently support keyword search and provider pagination; advanced filters, trending, creator profiles and account actions are not advertised as implemented. Unknown content ratings are excluded by default.
+
+GIPHY is disabled: a future adapter must use its required client-side request flow, dedicated section, attribution and caching restrictions. No GIPHY content is mixed into the engine grid or persisted. Equivalent provider restrictions must be enforced before enabling other integrations.

@@ -1,0 +1,69 @@
+use super::*;
+pub fn parse(v: &Value) -> Result<Vec<Media>, EngineError> {
+    if v.get("error").is_some() {
+        return Err(EngineError::Invalid("Wikimedia API error".into()));
+    }
+    let Some(rows) = v["query"]["pages"].as_object() else {
+        return Ok(vec![]);
+    };
+    Ok(rows
+        .values()
+        .filter_map(|row| {
+            let ii = row["imageinfo"].as_array()?.first()?;
+            let mut m = Media::empty(
+                "wikimedia",
+                row["pageid"].as_i64()?.to_string(),
+                text(row, "title")?,
+                media_url(ii, "descriptionurl")?,
+            );
+            m.preview_url = media_url(ii, "thumburl");
+            m.original_url = media_url(ii, "url");
+            m.width = number(ii, "width");
+            m.height = number(ii, "height");
+            m.file_size = ii["size"].as_u64();
+            m.license = text(&ii["extmetadata"]["LicenseShortName"], "value");
+            m.author = text(&ii["extmetadata"]["Artist"], "value");
+            // Metadata can contain markup: clients display as plain text, never execute it.
+            m.attribution = text(&ii["extmetadata"]["Attribution"], "value");
+            m.download_allowed = m.license.is_some() && m.original_url.is_some();
+            Some(m)
+        })
+        .collect())
+}
+pub async fn search(
+    client: &reqwest::Client,
+    r: &SearchRequest,
+    c: &CancellationToken,
+) -> Result<(Vec<Media>, Option<u32>), EngineError> {
+    let mut u = network::public_https("https://commons.wikimedia.org/w/api.php")?;
+    u.query_pairs_mut()
+        .append_pair("action", "query")
+        .append_pair("format", "json")
+        .append_pair("generator", "search")
+        .append_pair("gsrsearch", &r.query)
+        .append_pair("gsrnamespace", "6")
+        .append_pair("gsrlimit", "24")
+        .append_pair("gsroffset", &((r.page - 1) * 24).to_string())
+        .append_pair("prop", "imageinfo")
+        .append_pair("iiprop", "url|size|extmetadata")
+        .append_pair("iiurlwidth", "400");
+    let v = network::json(client, u, c).await?;
+    let next = v.get("continue").is_some().then_some(r.page + 1);
+    Ok((parse(&v)?, next))
+}
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn handles_no_matches() {
+        assert!(
+            parse(&serde_json::json!({"batchcomplete":""}))
+                .unwrap()
+                .is_empty()
+        );
+    }
+    #[test]
+    fn api_error_is_not_empty_success() {
+        assert!(parse(&serde_json::json!({"error":{"code":"bad"}})).is_err());
+    }
+}

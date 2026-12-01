@@ -1,0 +1,302 @@
+[
+  {
+    "id": "pinterest",
+    "name": "Pinterest",
+    "category": "Inspiration",
+    "status": "Requires developer approval",
+    "homepage": "https://www.pinterest.com",
+    "search": false,
+    "aggregation": "unified",
+    "note": "Approved OAuth app and separate confidential authentication service required"
+  },
+  {
+    "id": "tumblr",
+    "name": "Tumblr",
+    "category": "Inspiration",
+    "status": "Browser only",
+    "homepage": "https://www.tumblr.com",
+    "search": false,
+    "aggregation": "unified",
+    "note": "API integration pending approved credentials and terms review"
+  },
+  {
+    "id": "flickr",
+    "name": "Flickr",
+    "category": "Photography",
+    "status": "Requires API key",
+    "homepage": "https://www.flickr.com",
+    "search": false,
+    "aggregation": "unified",
+    "note": "API integration pending credentials"
+  },
+  {
+    "id": "pixiv",
+    "name": "Pixiv",
+    "category": "Illustrations",
+    "status": "Browser only",
+    "homepage": "https://www.pixiv.net",
+    "search": false,
+    "aggregation": "unified",
+    "note": "No unapproved private API or session-cookie access"
+  },
+  {
+    "id": "safebooru",
+    "name": "Safebooru",
+    "category": "Illustrations",
+    "status": "Browser only",
+    "homepage": "https://safebooru.org",
+    "search": false,
+    "aggregation": "unified",
+    "note": "API implementation pending verified terms and fixtures"
+  },
+  {
+    "id": "danbooru",
+    "name": "Danbooru",
+    "category": "Illustrations",
+    "status": "Browser only",
+    "homepage": "https://danbooru.donmai.us",
+    "search": false,
+    "aggregation": "unified",
+    "note": "API implementation pending terms and rating mapping"
+  },
+  {
+    "id": "gelbooru",
+    "name": "Gelbooru",
+    "category": "Illustrations",
+    "status": "Browser only",
+    "homepage": "https://gelbooru.com",
+    "search": false,
+    "aggregation": "unified",
+    "note": "API implementation pending authorized access"
+  },
+  {
+    "id": "yandere",
+    "name": "Yande.re",
+    "category": "Illustrations",
+    "status": "Browser only",
+    "homepage": "https://yande.re",
+    "search": false,
+    "aggregation": "unified",
+    "note": "API implementation pending terms and rating mapping"
+  },
+  {
+    "id": "konachan",
+    "name": "Konachan",
+    "category": "Illustrations",
+    "status": "Browser only",
+    "homepage": "https://konachan.com",
+    "search": false,
+    "aggregation": "unified",
+    "note": "API implementation pending terms and rating mapping"
+  },
+  {
+    "id": "deviantart",
+    "name": "DeviantArt",
+    "category": "Illustrations",
+    "status": "Requires developer approval",
+    "homepage": "https://www.deviantart.com",
+    "search": false,
+    "aggregation": "unified",
+    "note": "OAuth application required; adapter not yet implemented"
+  },
+  {
+    "id": "artstation",
+    "name": "ArtStation",
+    "category": "Illustrations",
+    "status": "Browser only",
+    "homepage": "https://www.artstation.com",
+    "search": false,
+    "aggregation": "unified",
+    "note": "Use external browser; no anti-bot bypass"
+  },
+  {
+    "id": "giphy",
+    "name": "GIPHY",
+    "category": "GIFs",
+    "status": "Requires API key",
+    "homepage": "https://giphy.com",
+    "search": false,
+    "aggregation": "dedicated_section",
+    "note": "Not integrated: requires approved client-side requests and dedicated grid"
+  },
+  {
+    "id": "klipy",
+    "name": "KLIPY",
+    "category": "GIFs",
+    "status": "Requires API key",
+    "homepage": "https://klipy.com",
+    "search": false,
+    "aggregation": "unified",
+    "note": "Not integrated: developer key and attribution compliance required"
+  },
+  {
+    "id": "tenor",
+    "name": "Tenor",
+    "category": "GIFs",
+    "status": "Browser only",
+    "homepage": "https://tenor.com",
+    "search": false,
+    "aggregation": "unified",
+    "note": "API discontinued June 30, 2026; external website only"
+  },
+  {
+    "id": "imgur",
+    "name": "Imgur",
+    "category": "Community",
+    "status": "Requires developer approval",
+    "homepage": "https://imgur.com",
+    "search": false,
+    "aggregation": "unified",
+    "note": "Approved API application needed; adapter pending"
+  },
+  {
+    "id": "reddit",
+    "name": "Reddit",
+    "category": "Community",
+    "status": "Requires developer approval",
+    "homepage": "https://www.reddit.com",
+    "search": false,
+    "aggregation": "unified",
+    "note": "Authorized API access required; adapter pending"
+  },
+  {
+    "id": "lemmy",
+    "name": "Lemmy",
+    "category": "Community",
+    "status": "Browser only",
+    "homepage": "https://join-lemmy.org",
+    "search": false,
+    "aggregation": "unified",
+    "note": "Instance selection and moderation policy pending"
+  },
+  {
+    "id": "wallhaven",
+    "name": "Wallhaven",
+    "category": "Wallpapers",
+    "status": "Browser only",
+    "homepage": "https://wallhaven.cc",
+    "search": false,
+    "aggregation": "unified",
+    "note": "API adapter pending verified terms"
+  },
+  {
+    "id": "wallpaperabyss",
+    "name": "Wallpaper Abyss",
+    "category": "Wallpapers",
+    "status": "Browser only",
+    "homepage": "https://wall.alphacoders.com",
+    "search": false,
+    "aggregation": "unified",
+    "note": "Approved API access not configured"
+  },
+  {
+    "id": "unsplash",
+    "name": "Unsplash",
+    "category": "Photography",
+    "status": "Requires API key",
+    "homepage": "https://unsplash.com",
+    "search": false,
+    "aggregation": "unified",
+    "note": "Approval, hotlinking and download tracking required; adapter pending"
+  },
+  {
+    "id": "pexels",
+    "name": "Pexels",
+    "category": "Photography",
+    "status": "Requires API key",
+    "homepage": "https://www.pexels.com",
+    "search": false,
+    "aggregation": "unified",
+    "note": "API integration pending credentials"
+  },
+  {
+    "id": "pixabay",
+    "name": "Pixabay",
+    "category": "Photography",
+    "status": "Requires API key",
+    "homepage": "https://pixabay.com",
+    "search": false,
+    "aggregation": "unified",
+    "note": "API integration pending credentials"
+  },
+  {
+    "id": "500px",
+    "name": "500px",
+    "category": "Photography",
+    "status": "Browser only",
+    "homepage": "https://500px.com",
+    "search": false,
+    "aggregation": "unified",
+    "note": "No authorized current API configured"
+  },
+  {
+    "id": "openverse",
+    "name": "Openverse",
+    "category": "Open media",
+    "status": "Experimental",
+    "homepage": "https://openverse.org",
+    "search": true,
+    "aggregation": "unified",
+    "note": "Anonymous API, conservative safe filter; preserve source attribution"
+  },
+  {
+    "id": "wikimedia",
+    "name": "Wikimedia Commons",
+    "category": "Open media",
+    "status": "Experimental",
+    "homepage": "https://commons.wikimedia.org",
+    "search": true,
+    "aggregation": "unified",
+    "note": "No content rating: hidden in safe-only mode; per-file license required"
+  },
+  {
+    "id": "archive",
+    "name": "Internet Archive",
+    "category": "Open media",
+    "status": "Browser only",
+    "homepage": "https://archive.org",
+    "search": false,
+    "aggregation": "unified",
+    "note": "Adapter pending rights and item-file normalization"
+  },
+  {
+    "id": "met",
+    "name": "The Metropolitan Museum of Art",
+    "category": "Open media",
+    "status": "Browser only",
+    "homepage": "https://www.metmuseum.org",
+    "search": false,
+    "aggregation": "unified",
+    "note": "v1.1 API migration verified; adapter pending"
+  },
+  {
+    "id": "artic",
+    "name": "Art Institute of Chicago",
+    "category": "Open media",
+    "status": "Experimental",
+    "homepage": "https://www.artic.edu",
+    "search": true,
+    "aggregation": "unified",
+    "note": "Public-domain images only; unrated images hidden by safe-only mode"
+  },
+  {
+    "id": "smithsonian",
+    "name": "Smithsonian Open Access",
+    "category": "Open media",
+    "status": "Requires API key",
+    "homepage": "https://www.si.edu",
+    "search": false,
+    "aggregation": "unified",
+    "note": "API key required; adapter pending"
+  },
+  {
+    "id": "nasa",
+    "name": "NASA Image and Video Library",
+    "category": "Open media",
+    "status": "Experimental",
+    "homepage": "https://images.nasa.gov",
+    "search": true,
+    "aggregation": "unified",
+    "note": "Unrated images hidden by safe-only mode; source usage rules apply"
+  }
+]

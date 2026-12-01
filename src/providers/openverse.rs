@@ -1,0 +1,78 @@
+use super::*;
+pub fn parse(v: &Value) -> Result<Vec<Media>, EngineError> {
+    let rows = v["results"]
+        .as_array()
+        .ok_or_else(|| EngineError::Invalid("Openverse results missing".into()))?;
+    Ok(rows
+        .iter()
+        .filter_map(|row| {
+            let id = text(row, "id")?;
+            let source = media_url(row, "foreign_landing_url")?;
+            let mut m = Media::empty(
+                "openverse",
+                id,
+                text(row, "title").unwrap_or_else(|| "Untitled".into()),
+                source,
+            );
+            m.author = text(row, "creator");
+            m.author_url = media_url(row, "creator_url");
+            m.preview_url = media_url(row, "thumbnail");
+            m.original_url = media_url(row, "url");
+            m.width = number(row, "width");
+            m.height = number(row, "height");
+            m.license = text(row, "license");
+            if let Some(u) = media_url(row, "license_url") {
+                m.metadata.insert("license_url".into(), u.into());
+            }
+            m.attribution = text(row, "attribution");
+            m.tags = row["tags"]
+                .as_array()
+                .map(|a| a.iter().filter_map(|t| text(t, "name")).collect())
+                .unwrap_or_default();
+            m.rating = match row["mature"].as_bool() {
+                Some(false) => ContentRating::Safe,
+                Some(true) => ContentRating::Sensitive,
+                None => ContentRating::Unknown,
+            };
+            m.download_allowed = m.original_url.is_some() && m.license.is_some();
+            Some(m)
+        })
+        .collect())
+}
+pub async fn search(
+    client: &reqwest::Client,
+    r: &SearchRequest,
+    c: &CancellationToken,
+) -> Result<(Vec<Media>, Option<u32>), EngineError> {
+    let mut url = network::public_https("https://api.openverse.org/v1/images/")?;
+    url.query_pairs_mut()
+        .append_pair("q", &r.query)
+        .append_pair("page", &r.page.to_string())
+        .append_pair("page_size", "20")
+        .append_pair("mature", if r.safe_only { "false" } else { "true" });
+    let v = network::json(client, url, c).await?;
+    let next = if v["page_count"]
+        .as_u64()
+        .is_some_and(|pages| pages > r.page as u64)
+    {
+        Some(r.page + 1)
+    } else {
+        None
+    };
+    Ok((parse(&v)?, next))
+}
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn missing_rating_stays_unknown() {
+        let v = serde_json::json!({"results":[{"id":"a","title":"Flower","foreign_landing_url":"https://example.org/a","url":"https://example.org/a.jpg","license":"cc0"}]});
+        let m = parse(&v).unwrap();
+        assert_eq!(m[0].rating, ContentRating::Unknown);
+        assert!(m[0].download_allowed);
+    }
+    #[test]
+    fn invalid_shape_rejected() {
+        assert!(parse(&serde_json::json!({"error":"oops"})).is_err());
+    }
+}
