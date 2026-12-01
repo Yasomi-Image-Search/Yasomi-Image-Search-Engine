@@ -1,12 +1,28 @@
 //! Provider registry advertises implemented capabilities only.
+pub mod archive;
 pub mod artic;
+pub mod met;
 pub mod nasa;
 pub mod openverse;
+pub mod safebooru;
+pub mod wallhaven;
 pub mod wikimedia;
 use crate::{model::*, network};
 use serde::Serialize;
 use serde_json::Value;
 use tokio_util::sync::CancellationToken;
+
+#[derive(Debug, Clone, Serialize)]
+pub struct Capabilities {
+    pub search: bool,
+    pub pagination: bool,
+    pub trending: bool,
+    pub details: bool,
+    pub tags: bool,
+    pub artist_profiles: bool,
+    pub account_authentication: bool,
+    pub account_collections: bool,
+}
 
 #[derive(Debug, Clone, Serialize)]
 pub struct ProviderInfo {
@@ -18,6 +34,7 @@ pub struct ProviderInfo {
     pub search: bool,
     pub aggregation: &'static str,
     pub note: &'static str,
+    pub capabilities: Capabilities,
 }
 pub fn registry() -> Vec<ProviderInfo> {
     [
@@ -57,9 +74,9 @@ pub fn registry() -> Vec<ProviderInfo> {
             "safebooru",
             "Safebooru",
             "Illustrations",
-            "Browser only",
+            "Experimental",
             "https://safebooru.org",
-            "API implementation pending verified terms and fixtures",
+            "Public API search; known safe ratings enforced; downloads disabled without reusable license",
         ),
         (
             "danbooru",
@@ -161,9 +178,9 @@ pub fn registry() -> Vec<ProviderInfo> {
             "wallhaven",
             "Wallhaven",
             "Wallpapers",
-            "Browser only",
+            "Experimental",
             "https://wallhaven.cc",
-            "API adapter pending verified terms",
+            "Anonymous SFW/sketchy API search; NSFW requires a key and is not enabled; downloads disabled without license",
         ),
         (
             "wallpaperabyss",
@@ -177,17 +194,17 @@ pub fn registry() -> Vec<ProviderInfo> {
             "unsplash",
             "Unsplash",
             "Photography",
-            "Requires API key",
+            "Browser only",
             "https://unsplash.com",
-            "Approval, hotlinking and download tracking required; adapter pending",
+            "API guidelines prohibit unofficial clients and wallpaper apps; native integration needs explicit permission",
         ),
         (
             "pexels",
             "Pexels",
             "Photography",
-            "Requires API key",
+            "Browser only",
             "https://www.pexels.com",
-            "API integration pending credentials",
+            "API rules prohibit image-library and wallpaper app replication; native integration needs explicit permission",
         ),
         (
             "pixabay",
@@ -225,17 +242,17 @@ pub fn registry() -> Vec<ProviderInfo> {
             "archive",
             "Internet Archive",
             "Open media",
-            "Browser only",
+            "Experimental",
             "https://archive.org",
-            "Adapter pending rights and item-file normalization",
+            "Image-item search and preview; unrated content hidden in safe-only mode; original-file downloads not enabled",
         ),
         (
             "met",
             "The Metropolitan Museum of Art",
             "Open media",
-            "Browser only",
+            "Experimental",
             "https://www.metmuseum.org",
-            "v1.1 API migration verified; adapter pending",
+            "v1.1 paginated search; public-domain objects with images only; unrated content hidden in safe-only mode",
         ),
         (
             "artic",
@@ -271,7 +288,13 @@ pub fn registry() -> Vec<ProviderInfo> {
             status,
             homepage,
             note,
-            search: matches!(id, "openverse" | "wikimedia" | "artic" | "nasa"),
+            search: matches!(id, "openverse" | "wikimedia" | "artic" | "nasa" | "safebooru" | "wallhaven" | "archive" | "met"),
+            capabilities:Capabilities{
+                search:matches!(id,"openverse"|"wikimedia"|"artic"|"nasa"|"safebooru"|"wallhaven"|"archive"|"met"),
+                pagination:matches!(id,"openverse"|"wikimedia"|"artic"|"nasa"|"safebooru"|"wallhaven"|"archive"|"met"),
+                trending:false,details:false,tags:matches!(id,"openverse"|"nasa"|"safebooru"|"wallhaven"|"met"),artist_profiles:false,
+                account_authentication:id=="pinterest",account_collections:id=="pinterest",
+            },
             aggregation: if id == "giphy" {
                 "dedicated_section"
             } else {
@@ -295,6 +318,42 @@ pub fn media_url(v: &Value, key: &str) -> Option<String> {
     text(v, key).filter(|s| network::public_https(s).is_ok())
 }
 
+/// Recognized reusable licenses only; a nonempty rights string is not permission.
+pub fn reusable_license(license: &str) -> bool {
+    let normalized = license.trim().to_ascii_lowercase();
+    matches!(
+        normalized.as_str(),
+        "cc0"
+            | "cc0-1.0"
+            | "pd"
+            | "pdm"
+            | "public domain"
+            | "by"
+            | "by-sa"
+            | "by-nc"
+            | "by-nc-sa"
+            | "by-nd"
+            | "by-nc-nd"
+    ) || [
+        "cc by ",
+        "cc by-sa ",
+        "cc by-nc ",
+        "cc by-nc-sa ",
+        "cc by-nd ",
+        "cc by-nc-nd ",
+        "gfdl ",
+    ]
+    .iter()
+    .any(|prefix| {
+        normalized.strip_prefix(prefix).is_some_and(|version| {
+            matches!(
+                version,
+                "1.0" | "1.1" | "1.2" | "1.3" | "2.0" | "2.1" | "2.5" | "3.0" | "4.0"
+            )
+        })
+    })
+}
+
 pub async fn search(
     client: &reqwest::Client,
     id: &str,
@@ -306,6 +365,10 @@ pub async fn search(
         "nasa" => nasa::search(client, request, cancel).await,
         "artic" => artic::search(client, request, cancel).await,
         "wikimedia" => wikimedia::search(client, request, cancel).await,
+        "safebooru" => safebooru::search(client, request, cancel).await,
+        "wallhaven" => wallhaven::search(client, request, cancel).await,
+        "archive" => archive::search(client, request, cancel).await,
+        "met" => met::search(client, request, cancel).await,
         _ => Err(EngineError::Unavailable(id.into())),
     }
 }

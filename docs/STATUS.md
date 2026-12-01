@@ -8,8 +8,8 @@ On 2026-12-01, direct public `moon` requests to Openverse, NASA, Art Institute a
 
 ## Outstanding engine features
 
-- Remaining 26 native provider adapters and per-provider current terms reviews.
-- Pinterest confidential auth service, approved credentials, secure account sessions, refresh and account actions.
+- Remaining 22 native provider adapters or documented access/terms restrictions.
+- Pinterest approved credentials, live confidential-service deployment, write-scope escalation and account write actions. Read-only service/client APIs and mocked refresh verification are implemented.
 - Perceptual hashing and cross-provider duplicate-source grouping.
 - Cache expiration/eviction and a persistent download queue with resume/retry/history.
 - Comprehensive provider filter capabilities and search autocomplete.
@@ -22,10 +22,18 @@ No unavailable capability should be advertised as complete.
 ## Executed on Windows, 2026-12-01
 
 - Rust 1.99.1 / MSVC.
-- `cargo test --workspace --locked`: 21 unit tests and one recorded-response integration test passed; opt-in live test ignored by default.
-- `cargo clippy --workspace --all-targets --locked -- -D warnings`: passed.
+- `cargo test --workspace --all-features --locked`: 39 unit tests and one recorded-response integration test passed after the eight-provider and atomic-download changes; the opt-in live test is ignored by default.
+- `cargo clippy --workspace --all-targets --all-features --locked -- -D warnings`: passed for the account service and patched SQLite revision.
 - `cargo test --test provider_fixtures live_provider_searches -- --ignored --nocapture`: passed against all four public APIs in 3.89 seconds. This is measured test duration, not a client benchmark.
 - Initial native Openverse smoke failed HTTP 401 because page size 24 exceeded the anonymous limit. Corrected to 20 and reran successfully.
 - Reqwest 0.12.28 uses explicit WebPKI roots to avoid Android JNI trust-store initialization requirements.
 
-Release, Linux and Android execution remain separately unverified at this revision.
+## Expanded providers
+
+On 2026-12-01, native Rust smoke searches passed against all eight adapters in 6.21 seconds: Openverse, NASA, Art Institute, Wikimedia, Safebooru, Wallhaven, Internet Archive and the Met. Queries were `moon`, `landscape` or `sunflowers`, selected explicitly in the opt-in test. This is measured test duration, not a client benchmark.
+
+Safebooru recognizes only documented safe/general ratings as safe. Wallhaven uses SFW purity by default and never requests key-protected NSFW data. Both retain creator source links and disable downloads because their responses do not establish reusable licenses. Internet Archive supplies item previews only, not guessed originals. Met uses the current v1.1 offset API and separately validates public-domain status and actual image availability for each object; the remote `hasImages` filter alone is insufficient.
+
+Initial Linux CI compiled and passed deterministic tests but failed the bundled SQLite vulnerability audit. The engine now uses patched rusqlite 0.43 / libsqlite3-sys 0.40, and local RustSec audit reports zero vulnerabilities plus three upstream maintenance warnings. Patched Windows and Linux CI both passed at `484d21d` in run [46724202812](https://github.com/Yasomi-Image-Search/Yasomi-Image-Search-Engine/actions/runs/46724202812). The later eight-provider changes need their own CI run; client/platform execution remains separately tracked.
+
+Pexels and Unsplash remain external-browser providers because their current official API guidelines prohibit replicating image-library/unofficial-client or wallpaper-app experiences. A generic API key does not establish permission for Yasomi's use case. Explicit provider permission is required before enabling a native adapter.

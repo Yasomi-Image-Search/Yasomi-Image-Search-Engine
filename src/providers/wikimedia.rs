@@ -25,7 +25,8 @@ pub fn parse(v: &Value) -> Result<Vec<Media>, EngineError> {
             m.author = text(&ii["extmetadata"]["Artist"], "value");
             // Metadata can contain markup: clients display as plain text, never execute it.
             m.attribution = text(&ii["extmetadata"]["Attribution"], "value");
-            m.download_allowed = m.license.is_some() && m.original_url.is_some();
+            m.download_allowed =
+                m.license.as_deref().is_some_and(reusable_license) && m.original_url.is_some();
             Some(m)
         })
         .collect())

@@ -7,7 +7,17 @@
     "homepage": "https://www.pinterest.com",
     "search": false,
     "aggregation": "unified",
-    "note": "Approved OAuth app and separate confidential authentication service required"
+    "note": "Approved OAuth app and separate confidential authentication service required",
+    "capabilities": {
+      "search": false,
+      "pagination": false,
+      "trending": false,
+      "details": false,
+      "tags": false,
+      "artist_profiles": false,
+      "account_authentication": true,
+      "account_collections": true
+    }
   },
   {
     "id": "tumblr",
@@ -17,7 +27,17 @@
     "homepage": "https://www.tumblr.com",
     "search": false,
     "aggregation": "unified",
-    "note": "API integration pending approved credentials and terms review"
+    "note": "API integration pending approved credentials and terms review",
+    "capabilities": {
+      "search": false,
+      "pagination": false,
+      "trending": false,
+      "details": false,
+      "tags": false,
+      "artist_profiles": false,
+      "account_authentication": false,
+      "account_collections": false
+    }
   },
   {
     "id": "flickr",
@@ -27,7 +47,17 @@
     "homepage": "https://www.flickr.com",
     "search": false,
     "aggregation": "unified",
-    "note": "API integration pending credentials"
+    "note": "API integration pending credentials",
+    "capabilities": {
+      "search": false,
+      "pagination": false,
+      "trending": false,
+      "details": false,
+      "tags": false,
+      "artist_profiles": false,
+      "account_authentication": false,
+      "account_collections": false
+    }
   },
   {
     "id": "pixiv",
@@ -37,17 +67,37 @@
     "homepage": "https://www.pixiv.net",
     "search": false,
     "aggregation": "unified",
-    "note": "No unapproved private API or session-cookie access"
+    "note": "No unapproved private API or session-cookie access",
+    "capabilities": {
+      "search": false,
+      "pagination": false,
+      "trending": false,
+      "details": false,
+      "tags": false,
+      "artist_profiles": false,
+      "account_authentication": false,
+      "account_collections": false
+    }
   },
   {
     "id": "safebooru",
     "name": "Safebooru",
     "category": "Illustrations",
-    "status": "Browser only",
+    "status": "Experimental",
     "homepage": "https://safebooru.org",
-    "search": false,
+    "search": true,
     "aggregation": "unified",
-    "note": "API implementation pending verified terms and fixtures"
+    "note": "Public API search; known safe ratings enforced; downloads disabled without reusable license",
+    "capabilities": {
+      "search": true,
+      "pagination": true,
+      "trending": false,
+      "details": false,
+      "tags": true,
+      "artist_profiles": false,
+      "account_authentication": false,
+      "account_collections": false
+    }
   },
   {
     "id": "danbooru",
@@ -57,7 +107,17 @@
     "homepage": "https://danbooru.donmai.us",
     "search": false,
     "aggregation": "unified",
-    "note": "API implementation pending terms and rating mapping"
+    "note": "API implementation pending terms and rating mapping",
+    "capabilities": {
+      "search": false,
+      "pagination": false,
+      "trending": false,
+      "details": false,
+      "tags": false,
+      "artist_profiles": false,
+      "account_authentication": false,
+      "account_collections": false
+    }
   },
   {
     "id": "gelbooru",
@@ -67,7 +127,17 @@
     "homepage": "https://gelbooru.com",
     "search": false,
     "aggregation": "unified",
-    "note": "API implementation pending authorized access"
+    "note": "API implementation pending authorized access",
+    "capabilities": {
+      "search": false,
+      "pagination": false,
+      "trending": false,
+      "details": false,
+      "tags": false,
+      "artist_profiles": false,
+      "account_authentication": false,
+      "account_collections": false
+    }
   },
   {
     "id": "yandere",
@@ -77,7 +147,17 @@
     "homepage": "https://yande.re",
     "search": false,
     "aggregation": "unified",
-    "note": "API implementation pending terms and rating mapping"
+    "note": "API implementation pending terms and rating mapping",
+    "capabilities": {
+      "search": false,
+      "pagination": false,
+      "trending": false,
+      "details": false,
+      "tags": false,
+      "artist_profiles": false,
+      "account_authentication": false,
+      "account_collections": false
+    }
   },
   {
     "id": "konachan",
@@ -87,7 +167,17 @@
     "homepage": "https://konachan.com",
     "search": false,
     "aggregation": "unified",
-    "note": "API implementation pending terms and rating mapping"
+    "note": "API implementation pending terms and rating mapping",
+    "capabilities": {
+      "search": false,
+      "pagination": false,
+      "trending": false,
+      "details": false,
+      "tags": false,
+      "artist_profiles": false,
+      "account_authentication": false,
+      "account_collections": false
+    }
   },
   {
     "id": "deviantart",
@@ -97,7 +187,17 @@
     "homepage": "https://www.deviantart.com",
     "search": false,
     "aggregation": "unified",
-    "note": "OAuth application required; adapter not yet implemented"
+    "note": "OAuth application required; adapter not yet implemented",
+    "capabilities": {
+      "search": false,
+      "pagination": false,
+      "trending": false,
+      "details": false,
+      "tags": false,
+      "artist_profiles": false,
+      "account_authentication": false,
+      "account_collections": false
+    }
   },
   {
     "id": "artstation",
@@ -107,7 +207,17 @@
     "homepage": "https://www.artstation.com",
     "search": false,
     "aggregation": "unified",
-    "note": "Use external browser; no anti-bot bypass"
+    "note": "Use external browser; no anti-bot bypass",
+    "capabilities": {
+      "search": false,
+      "pagination": false,
+      "trending": false,
+      "details": false,
+      "tags": false,
+      "artist_profiles": false,
+      "account_authentication": false,
+      "account_collections": false
+    }
   },
   {
     "id": "giphy",
@@ -117,7 +227,17 @@
     "homepage": "https://giphy.com",
     "search": false,
     "aggregation": "dedicated_section",
-    "note": "Not integrated: requires approved client-side requests and dedicated grid"
+    "note": "Not integrated: requires approved client-side requests and dedicated grid",
+    "capabilities": {
+      "search": false,
+      "pagination": false,
+      "trending": false,
+      "details": false,
+      "tags": false,
+      "artist_profiles": false,
+      "account_authentication": false,
+      "account_collections": false
+    }
   },
   {
     "id": "klipy",
@@ -127,7 +247,17 @@
     "homepage": "https://klipy.com",
     "search": false,
     "aggregation": "unified",
-    "note": "Not integrated: developer key and attribution compliance required"
+    "note": "Not integrated: developer key and attribution compliance required",
+    "capabilities": {
+      "search": false,
+      "pagination": false,
+      "trending": false,
+      "details": false,
+      "tags": false,
+      "artist_profiles": false,
+      "account_authentication": false,
+      "account_collections": false
+    }
   },
   {
     "id": "tenor",
@@ -137,7 +267,17 @@
     "homepage": "https://tenor.com",
     "search": false,
     "aggregation": "unified",
-    "note": "API discontinued June 30, 2026; external website only"
+    "note": "API discontinued June 30, 2026; external website only",
+    "capabilities": {
+      "search": false,
+      "pagination": false,
+      "trending": false,
+      "details": false,
+      "tags": false,
+      "artist_profiles": false,
+      "account_authentication": false,
+      "account_collections": false
+    }
   },
   {
     "id": "imgur",
@@ -147,7 +287,17 @@
     "homepage": "https://imgur.com",
     "search": false,
     "aggregation": "unified",
-    "note": "Approved API application needed; adapter pending"
+    "note": "Approved API application needed; adapter pending",
+    "capabilities": {
+      "search": false,
+      "pagination": false,
+      "trending": false,
+      "details": false,
+      "tags": false,
+      "artist_profiles": false,
+      "account_authentication": false,
+      "account_collections": false
+    }
   },
   {
     "id": "reddit",
@@ -157,7 +307,17 @@
     "homepage": "https://www.reddit.com",
     "search": false,
     "aggregation": "unified",
-    "note": "Authorized API access required; adapter pending"
+    "note": "Authorized API access required; adapter pending",
+    "capabilities": {
+      "search": false,
+      "pagination": false,
+      "trending": false,
+      "details": false,
+      "tags": false,
+      "artist_profiles": false,
+      "account_authentication": false,
+      "account_collections": false
+    }
   },
   {
     "id": "lemmy",
@@ -167,17 +327,37 @@
     "homepage": "https://join-lemmy.org",
     "search": false,
     "aggregation": "unified",
-    "note": "Instance selection and moderation policy pending"
+    "note": "Instance selection and moderation policy pending",
+    "capabilities": {
+      "search": false,
+      "pagination": false,
+      "trending": false,
+      "details": false,
+      "tags": false,
+      "artist_profiles": false,
+      "account_authentication": false,
+      "account_collections": false
+    }
   },
   {
     "id": "wallhaven",
     "name": "Wallhaven",
     "category": "Wallpapers",
-    "status": "Browser only",
+    "status": "Experimental",
     "homepage": "https://wallhaven.cc",
-    "search": false,
+    "search": true,
     "aggregation": "unified",
-    "note": "API adapter pending verified terms"
+    "note": "Anonymous SFW/sketchy API search; NSFW requires a key and is not enabled; downloads disabled without license",
+    "capabilities": {
+      "search": true,
+      "pagination": true,
+      "trending": false,
+      "details": false,
+      "tags": true,
+      "artist_profiles": false,
+      "account_authentication": false,
+      "account_collections": false
+    }
   },
   {
     "id": "wallpaperabyss",
@@ -187,27 +367,57 @@
     "homepage": "https://wall.alphacoders.com",
     "search": false,
     "aggregation": "unified",
-    "note": "Approved API access not configured"
+    "note": "Approved API access not configured",
+    "capabilities": {
+      "search": false,
+      "pagination": false,
+      "trending": false,
+      "details": false,
+      "tags": false,
+      "artist_profiles": false,
+      "account_authentication": false,
+      "account_collections": false
+    }
   },
   {
     "id": "unsplash",
     "name": "Unsplash",
     "category": "Photography",
-    "status": "Requires API key",
+    "status": "Browser only",
     "homepage": "https://unsplash.com",
     "search": false,
     "aggregation": "unified",
-    "note": "Approval, hotlinking and download tracking required; adapter pending"
+    "note": "API guidelines prohibit unofficial clients and wallpaper apps; native integration needs explicit permission",
+    "capabilities": {
+      "search": false,
+      "pagination": false,
+      "trending": false,
+      "details": false,
+      "tags": false,
+      "artist_profiles": false,
+      "account_authentication": false,
+      "account_collections": false
+    }
   },
   {
     "id": "pexels",
     "name": "Pexels",
     "category": "Photography",
-    "status": "Requires API key",
+    "status": "Browser only",
     "homepage": "https://www.pexels.com",
     "search": false,
     "aggregation": "unified",
-    "note": "API integration pending credentials"
+    "note": "API rules prohibit image-library and wallpaper app replication; native integration needs explicit permission",
+    "capabilities": {
+      "search": false,
+      "pagination": false,
+      "trending": false,
+      "details": false,
+      "tags": false,
+      "artist_profiles": false,
+      "account_authentication": false,
+      "account_collections": false
+    }
   },
   {
     "id": "pixabay",
@@ -217,7 +427,17 @@
     "homepage": "https://pixabay.com",
     "search": false,
     "aggregation": "unified",
-    "note": "API integration pending credentials"
+    "note": "API integration pending credentials",
+    "capabilities": {
+      "search": false,
+      "pagination": false,
+      "trending": false,
+      "details": false,
+      "tags": false,
+      "artist_profiles": false,
+      "account_authentication": false,
+      "account_collections": false
+    }
   },
   {
     "id": "500px",
@@ -227,7 +447,17 @@
     "homepage": "https://500px.com",
     "search": false,
     "aggregation": "unified",
-    "note": "No authorized current API configured"
+    "note": "No authorized current API configured",
+    "capabilities": {
+      "search": false,
+      "pagination": false,
+      "trending": false,
+      "details": false,
+      "tags": false,
+      "artist_profiles": false,
+      "account_authentication": false,
+      "account_collections": false
+    }
   },
   {
     "id": "openverse",
@@ -237,7 +467,17 @@
     "homepage": "https://openverse.org",
     "search": true,
     "aggregation": "unified",
-    "note": "Anonymous API, conservative safe filter; preserve source attribution"
+    "note": "Anonymous API, conservative safe filter; preserve source attribution",
+    "capabilities": {
+      "search": true,
+      "pagination": true,
+      "trending": false,
+      "details": false,
+      "tags": true,
+      "artist_profiles": false,
+      "account_authentication": false,
+      "account_collections": false
+    }
   },
   {
     "id": "wikimedia",
@@ -247,27 +487,57 @@
     "homepage": "https://commons.wikimedia.org",
     "search": true,
     "aggregation": "unified",
-    "note": "No content rating: hidden in safe-only mode; per-file license required"
+    "note": "No content rating: hidden in safe-only mode; per-file license required",
+    "capabilities": {
+      "search": true,
+      "pagination": true,
+      "trending": false,
+      "details": false,
+      "tags": false,
+      "artist_profiles": false,
+      "account_authentication": false,
+      "account_collections": false
+    }
   },
   {
     "id": "archive",
     "name": "Internet Archive",
     "category": "Open media",
-    "status": "Browser only",
+    "status": "Experimental",
     "homepage": "https://archive.org",
-    "search": false,
+    "search": true,
     "aggregation": "unified",
-    "note": "Adapter pending rights and item-file normalization"
+    "note": "Image-item search and preview; unrated content hidden in safe-only mode; original-file downloads not enabled",
+    "capabilities": {
+      "search": true,
+      "pagination": true,
+      "trending": false,
+      "details": false,
+      "tags": false,
+      "artist_profiles": false,
+      "account_authentication": false,
+      "account_collections": false
+    }
   },
   {
     "id": "met",
     "name": "The Metropolitan Museum of Art",
     "category": "Open media",
-    "status": "Browser only",
+    "status": "Experimental",
     "homepage": "https://www.metmuseum.org",
-    "search": false,
+    "search": true,
     "aggregation": "unified",
-    "note": "v1.1 API migration verified; adapter pending"
+    "note": "v1.1 paginated search; public-domain objects with images only; unrated content hidden in safe-only mode",
+    "capabilities": {
+      "search": true,
+      "pagination": true,
+      "trending": false,
+      "details": false,
+      "tags": true,
+      "artist_profiles": false,
+      "account_authentication": false,
+      "account_collections": false
+    }
   },
   {
     "id": "artic",
@@ -277,7 +547,17 @@
     "homepage": "https://www.artic.edu",
     "search": true,
     "aggregation": "unified",
-    "note": "Public-domain images only; unrated images hidden by safe-only mode"
+    "note": "Public-domain images only; unrated images hidden by safe-only mode",
+    "capabilities": {
+      "search": true,
+      "pagination": true,
+      "trending": false,
+      "details": false,
+      "tags": false,
+      "artist_profiles": false,
+      "account_authentication": false,
+      "account_collections": false
+    }
   },
   {
     "id": "smithsonian",
@@ -287,7 +567,17 @@
     "homepage": "https://www.si.edu",
     "search": false,
     "aggregation": "unified",
-    "note": "API key required; adapter pending"
+    "note": "API key required; adapter pending",
+    "capabilities": {
+      "search": false,
+      "pagination": false,
+      "trending": false,
+      "details": false,
+      "tags": false,
+      "artist_profiles": false,
+      "account_authentication": false,
+      "account_collections": false
+    }
   },
   {
     "id": "nasa",
@@ -297,6 +587,16 @@
     "homepage": "https://images.nasa.gov",
     "search": true,
     "aggregation": "unified",
-    "note": "Unrated images hidden by safe-only mode; source usage rules apply"
+    "note": "Unrated images hidden by safe-only mode; source usage rules apply",
+    "capabilities": {
+      "search": true,
+      "pagination": true,
+      "trending": false,
+      "details": false,
+      "tags": true,
+      "artist_profiles": false,
+      "account_authentication": false,
+      "account_collections": false
+    }
   }
 ]

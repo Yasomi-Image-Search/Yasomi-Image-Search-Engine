@@ -34,7 +34,8 @@ pub fn parse(v: &Value) -> Result<Vec<Media>, EngineError> {
                 Some(true) => ContentRating::Sensitive,
                 None => ContentRating::Unknown,
             };
-            m.download_allowed = m.original_url.is_some() && m.license.is_some();
+            m.download_allowed =
+                m.original_url.is_some() && m.license.as_deref().is_some_and(reusable_license);
             Some(m)
         })
         .collect())
@@ -74,5 +75,10 @@ mod tests {
     #[test]
     fn invalid_shape_rejected() {
         assert!(parse(&serde_json::json!({"error":"oops"})).is_err());
+    }
+    #[test]
+    fn unknown_rights_do_not_authorize_downloads() {
+        let v = serde_json::json!({"results":[{"id":"a","foreign_landing_url":"https://example.org/a","url":"https://example.org/a.jpg","license":"all rights reserved"}]});
+        assert!(!parse(&v).unwrap()[0].download_allowed);
     }
 }

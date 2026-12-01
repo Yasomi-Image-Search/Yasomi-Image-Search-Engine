@@ -6,9 +6,9 @@ Native Rust library shared by the Slint desktop and Flutter clients. No local se
 
 - Version 1 JSON compatibility contract and strongly typed media, requests and errors.
 - Registry of 30 providers with truthful availability and capability flags.
-- API adapters for Openverse, NASA Image and Video Library, Art Institute of Chicago and Wikimedia Commons.
+- API adapters for Openverse, NASA Image and Video Library, Art Institute of Chicago, Wikimedia Commons, Safebooru, Wallhaven, Internet Archive and the Metropolitan Museum of Art.
 - Progressive provider batches, concurrency limit of four, per-provider request spacing, cancellation, bounded JSON responses, duplicate request rejection and identifier deduplication.
-- Safe-only filtering defaults on; **unknown ratings are excluded**. NASA, Art Institute and Wikimedia do not provide safe ratings; explicitly enable unrated content to view their results.
+- Safe-only filtering defaults on; **unknown ratings are excluded**. NASA, Art Institute, Wikimedia, Internet Archive and the Met do not provide safe ratings; explicitly enable unrated content to view their results.
 - SQLite migrations, local favorites, collections, preferences and bounded private-aware history.
 - HTTPS URL checks, redirect rejection, bounded media downloads, DNS-pinned public media addresses, create-new destination handling, raster magic validation, cancellation cleanup and SHA-256 receipts.
 - Optional confidential Pinterest OAuth service, one-time polling credential proof, token refresh, account-scoped profile/boards/Pins APIs and desktop OS credential-vault access. A live Pinterest connection is **not configured**: an approved app and HTTPS service deployment are required. See [docs/PINTEREST.md](docs/PINTEREST.md). No confidential secret is embedded in clients.

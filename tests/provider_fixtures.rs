@@ -17,10 +17,19 @@ fn recorded_public_api_responses_parse() {
 async fn live_provider_searches() {
     use yasomi_engine::{CancellationToken, Engine, SearchRequest};
     let e = Engine::new().unwrap();
-    for id in ["openverse", "nasa", "artic", "wikimedia"] {
+    for (id, query) in [
+        ("openverse", "moon"),
+        ("nasa", "moon"),
+        ("artic", "moon"),
+        ("wikimedia", "moon"),
+        ("safebooru", "landscape"),
+        ("wallhaven", "landscape"),
+        ("archive", "moon"),
+        ("met", "sunflowers"),
+    ] {
         let r = SearchRequest {
             protocol_version: 1,
-            query: "moon".into(),
+            query: query.into(),
             providers: vec![id.into()],
             page: 1,
             safe_only: false,

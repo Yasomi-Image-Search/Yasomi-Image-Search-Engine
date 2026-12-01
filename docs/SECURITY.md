@@ -12,7 +12,9 @@ Known limitations requiring further security work:
 - Download signature checks are not a complete decoder sandbox; decoded dimension and animation budgets must be enforced by each client.
 - The destination directory is assumed to be user-controlled, not concurrently replaced by a hostile local account.
 - Android credential handling belongs in Keystore-backed client storage; the desktop keyring API is deliberately absent on Android.
-- Pinterest OAuth completion, refresh, account session isolation and a deployed confidential service are not yet implemented.
+- Pinterest's optional confidential OAuth service, refresh and account-scoped APIs have deterministic mock/security tests. Approved-app live login and production deployment remain unverified. Keep private result views memory-only and use client generation guards on account switches.
 - Perceptual deduplication, disk cache policy, signed update checking and network proxy configuration need implementation and review.
 
 There is no telemetry, remote script execution, embedded login browser or requirement for a Yasomi account. External provider requests reveal queries and network metadata to their operators. Releases must include dependency/SBOM review and real platform validation before being labeled production-ready.
+
+Downloads require both a supported provider policy and a recognized reusable license. Unknown rights strings do not grant permission. Validated bytes are written to a random staging file and published atomically without replacing an existing destination. The destination filesystem must support same-directory hard links (for example NTFS or ext4); unsupported filesystems return an error rather than use an unsafe overwriting fallback. A crash may leave a hidden `.yasomi-*.part` staging file, but cannot publish an incomplete image under the final filename.
