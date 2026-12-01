@@ -1,6 +1,9 @@
 //! Shared native engine. No server, telemetry, browser execution or plaintext tokens.
+pub mod accounts;
 pub mod api;
 pub mod auth;
+#[cfg(feature = "auth-service")]
+pub mod auth_service;
 pub mod download;
 pub mod model;
 pub mod network;

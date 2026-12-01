@@ -8,7 +8,7 @@ description = "Privacy-oriented native image discovery engine for Yasomi clients
 repository = "https://github.com/Yasomi-Image-Search/Yasomi-Image-Search-Engine"
 
 [lib]
-crate-type = ["rlib", "cdylib", "staticlib"]
+crate-type = ["rlib"]
 
 [dependencies]
 tokio = { version = "=1.54.1", features = ["rt-multi-thread", "macros", "sync", "time", "fs", "io-util", "net"] }
@@ -19,11 +19,12 @@ serde_json = "1"
 thiserror = "2"
 url = "2"
 futures-util = "0.3"
-rusqlite = { version = "=0.38.0", features = ["bundled"] }
+rusqlite = { version = "=0.43.0", default-features = false, features = ["cache", "libsqlite3-sys", "bundled"] }
 sha2 = "0.10"
 rand = "0.9"
 tracing = "0.1"
 flutter_rust_bridge = { version = "=2.11.1", optional = true }
+axum = { version = "=0.8.9", optional = true }
 
 [target.'cfg(target_os = "windows")'.dependencies]
 keyring = { version = "=3.6.3", features = ["windows-native"] }
@@ -34,9 +35,19 @@ keyring = { version = "=3.6.3", features = ["apple-native"] }
 
 [features]
 flutter = ["dep:flutter_rust_bridge"]
+auth-service = ["dep:axum"]
+
+[[bin]]
+name = "yasomi-auth-service"
+path = "src/bin/auth_service.rs"
+required-features = ["auth-service"]
 
 [dev-dependencies]
 tempfile = "3"
 
 [lints.rust]
 unsafe_code = "forbid"
+
+[profile.dev]
+debug = 0
+incremental = false

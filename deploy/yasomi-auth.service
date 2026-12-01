@@ -1,0 +1,21 @@
+[Unit]
+Description=Yasomi optional Pinterest OAuth service
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=yasomi-auth
+Group=yasomi-auth
+EnvironmentFile=/etc/yasomi/auth.env
+ExecStart=/opt/yasomi/yasomi-auth-service
+Restart=on-failure
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

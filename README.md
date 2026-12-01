@@ -11,7 +11,7 @@ Native Rust library shared by the Slint desktop and Flutter clients. No local se
 - Safe-only filtering defaults on; **unknown ratings are excluded**. NASA, Art Institute and Wikimedia do not provide safe ratings; explicitly enable unrated content to view their results.
 - SQLite migrations, local favorites, collections, preferences and bounded private-aware history.
 - HTTPS URL checks, redirect rejection, bounded media downloads, DNS-pinned public media addresses, create-new destination handling, raster magic validation, cancellation cleanup and SHA-256 receipts.
-- OAuth state/redirect transaction validation and desktop OS credential-vault access. A complete Pinterest connection is **not configured**: an approved app and separately deployed confidential OAuth service are required. No confidential secret is embedded.
+- Optional confidential Pinterest OAuth service, one-time polling credential proof, token refresh, account-scoped profile/boards/Pins APIs and desktop OS credential-vault access. A live Pinterest connection is **not configured**: an approved app and HTTPS service deployment are required. See [docs/PINTEREST.md](docs/PINTEREST.md). No confidential secret is embedded in clients.
 
 See [PROVIDERS.md](PROVIDERS.md), [docs/CONTRACT.md](docs/CONTRACT.md) and [docs/SECURITY.md](docs/SECURITY.md). Incomplete features are tracked explicitly in [docs/STATUS.md](docs/STATUS.md).
 
