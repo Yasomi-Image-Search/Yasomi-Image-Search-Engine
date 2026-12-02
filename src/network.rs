@@ -1,6 +1,9 @@
 use crate::model::EngineError;
 use reqwest::{Client, Url};
-use std::{net::IpAddr, time::Duration};
+use std::{
+    net::IpAddr,
+    time::{Duration, SystemTime},
+};
 use tokio_util::sync::CancellationToken;
 
 pub const MAX_JSON_BYTES: usize = 8 * 1024 * 1024;
@@ -170,18 +173,27 @@ pub async fn json(
     for attempt in 0..3u32 {
         let response = tokio::select! { biased; _ = cancel.cancelled() => return Err(EngineError::Cancelled), r = client.get(url.clone()).send() => r.map_err(EngineError::Network)? };
         let status = response.status();
-        if (status.as_u16() == 429 || status.is_server_error()) && attempt < 2 {
-            let delay = response
+        if status.as_u16() == 429 || status.is_server_error() {
+            let explicit_delay = response
                 .headers()
                 .get("retry-after")
                 .and_then(|h| h.to_str().ok())
-                .and_then(|s| s.parse::<u64>().ok())
-                .unwrap_or((1 << attempt) + rand::random_range(0..=1));
+                .and_then(|s| retry_after(s, SystemTime::now()));
+            let delay = explicit_delay
+                .unwrap_or_else(|| Duration::from_secs((1 << attempt) + rand::random_range(0..=1)));
             // Do not retry sooner than a long Retry-After; surface it to the caller.
-            if delay > 30 {
+            if delay > Duration::from_secs(30) || attempt == 2 {
+                if explicit_delay.is_some() || status.as_u16() == 429 {
+                    return Err(EngineError::RetryAfter {
+                        status: status.as_u16(),
+                        retry_after_secs: delay
+                            .as_secs()
+                            .saturating_add(u64::from(delay.subsec_nanos() != 0)),
+                    });
+                }
                 return Err(EngineError::Http(status.as_u16()));
             }
-            tokio::select! { _ = cancel.cancelled() => return Err(EngineError::Cancelled), _ = tokio::time::sleep(Duration::from_secs(delay)) => {} }
+            tokio::select! { _ = cancel.cancelled() => return Err(EngineError::Cancelled), _ = tokio::time::sleep(delay) => {} }
             continue;
         }
         if !status.is_success() {
@@ -194,9 +206,58 @@ pub async fn json(
     unreachable!()
 }
 
+fn retry_after(value: &str, now: SystemTime) -> Option<Duration> {
+    if let Ok(seconds) = value.trim().parse::<u64>() {
+        return Some(Duration::from_secs(seconds));
+    }
+    httpdate::parse_http_date(value)
+        .ok()
+        .map(|deadline| deadline.duration_since(now).unwrap_or_default())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn retry_after_accepts_delta_and_http_date_without_retrying_early() {
+        let now = SystemTime::UNIX_EPOCH + Duration::from_secs(1_700_000_000);
+        assert_eq!(retry_after("120", now), Some(Duration::from_secs(120)));
+        let date = httpdate::fmt_http_date(now + Duration::from_secs(90));
+        assert_eq!(retry_after(&date, now), Some(Duration::from_secs(90)));
+        assert_eq!(
+            retry_after(&httpdate::fmt_http_date(now - Duration::from_secs(1)), now),
+            Some(Duration::ZERO)
+        );
+        assert!(retry_after("not a deadline", now).is_none());
+    }
+    #[tokio::test]
+    async fn long_http_date_cooldown_does_not_trigger_an_immediate_retry() {
+        use tokio::io::{AsyncReadExt, AsyncWriteExt};
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let address = listener.local_addr().unwrap();
+        let date = httpdate::fmt_http_date(SystemTime::now() + Duration::from_secs(120));
+        let server = tokio::spawn(async move {
+            let (mut socket, _) = listener.accept().await.unwrap();
+            let mut request = [0; 4096];
+            let received = socket.read(&mut request).await.unwrap();
+            assert!(received > 0, "mock rate-limit server received no request");
+            socket.write_all(format!("HTTP/1.1 429 Too Many Requests\r\nRetry-After: {date}\r\nContent-Length: 0\r\nConnection: close\r\n\r\n").as_bytes()).await.unwrap();
+        });
+        let result = json(
+            &Client::new(),
+            Url::parse(&format!("http://{address}/fixture")).unwrap(),
+            &CancellationToken::new(),
+        )
+        .await;
+        assert!(matches!(
+            result,
+            Err(EngineError::RetryAfter {
+                status: 429,
+                retry_after_secs: 119..=120
+            })
+        ));
+        server.await.unwrap();
+    }
     #[test]
     fn rejects_unsafe_urls() {
         for u in [

@@ -14,7 +14,7 @@ use tokio_util::sync::CancellationToken;
 #[derive(Clone)]
 pub struct Engine {
     client: reqwest::Client,
-    gates: Arc<HashMap<String, AsyncMutex<Instant>>>,
+    gates: Arc<HashMap<String, AsyncMutex<Option<Instant>>>>,
     active: Arc<Mutex<HashSet<String>>>,
 }
 impl Engine {
@@ -24,7 +24,7 @@ impl Engine {
             gates: Arc::new(
                 providers::registry()
                     .into_iter()
-                    .map(|p| (p.id.into(), AsyncMutex::new(Instant::now())))
+                    .map(|p| (p.id.into(), AsyncMutex::new(Some(Instant::now()))))
                     .collect(),
             ),
             active: Arc::default(),
@@ -76,6 +76,9 @@ impl Engine {
         r: &SearchRequest,
         c: &CancellationToken,
     ) -> Result<(Vec<Media>, Option<u32>), EngineError> {
+        if c.is_cancelled() {
+            return Err(EngineError::Cancelled);
+        }
         let key = format!("{id}:{}:{}:{}", r.query, r.page, r.safe_only);
         {
             let mut active = self.active.lock().unwrap_or_else(|e| e.into_inner());
@@ -105,12 +108,36 @@ impl Engine {
             .gates
             .get(id)
             .ok_or_else(|| EngineError::Unavailable(id.into()))?;
-        {
+        loop {
             let mut next = tokio::select! { _=c.cancelled()=>return Err(EngineError::Cancelled), g=gate.lock()=>g };
-            tokio::select! { _=c.cancelled()=>return Err(EngineError::Cancelled), _=tokio::time::sleep_until(*next)=>{} }
-            *next = Instant::now() + Duration::from_secs(1);
+            let Some(allowed) = *next else {
+                return Err(EngineError::Unavailable("provider requested an unrepresentable cooldown; restart the engine before retrying".into()));
+            };
+            if allowed <= Instant::now() {
+                *next = Some(Instant::now() + Duration::from_secs(1));
+                break;
+            }
+            drop(next);
+            tokio::select! { _=c.cancelled()=>return Err(EngineError::Cancelled), _=tokio::time::sleep_until(allowed)=>{} }
         }
-        providers::search(&self.client, id, r, c).await
+        let result = providers::search(&self.client, id, r, c).await;
+        if let Err(EngineError::RetryAfter {
+            retry_after_secs, ..
+        }) = &result
+        {
+            self.cooldown(id, *retry_after_secs).await;
+        }
+        result
+    }
+    async fn cooldown(&self, id: &str, seconds: u64) {
+        if let Some(gate) = self.gates.get(id) {
+            let mut next = gate.lock().await;
+            let deadline = Instant::now().checked_add(Duration::from_secs(seconds));
+            *next = match (*next, deadline) {
+                (Some(a), Some(b)) => Some(a.max(b)),
+                _ => None,
+            };
+        }
     }
     pub async fn search(
         &self,
@@ -157,6 +184,23 @@ pub fn filter(results: &mut Vec<Media>, r: &SearchRequest) {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[tokio::test]
+    async fn provider_cooldown_survives_later_requests_and_can_be_cancelled() {
+        let engine = Engine::new().unwrap();
+        engine.cooldown("nasa", 120).await;
+        let allowed = engine.gates["nasa"].lock().await.unwrap();
+        assert!(allowed.duration_since(Instant::now()) >= Duration::from_secs(119));
+        let cancel = CancellationToken::new();
+        let task = tokio::spawn({
+            let e = engine.clone();
+            let c = cancel.clone();
+            async move { e.one("nasa", &request(), &c).await }
+        });
+        cancel.cancel();
+        assert!(matches!(task.await.unwrap(), Err(EngineError::Cancelled)));
+        engine.cooldown("nasa", u64::MAX).await;
+        assert!(engine.gates["nasa"].lock().await.is_none());
+    }
     fn request() -> SearchRequest {
         SearchRequest {
             protocol_version: 1,

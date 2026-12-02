@@ -1,6 +1,6 @@
 # Provider integration decisions
 
-Reviewed 2026-12-01. These are engineering integration decisions, not a transfer of third-party artwork ownership. Current terms must be rechecked before a release. The registry and PROVIDERS.md distinguish implemented adapters from credentials or browser access.
+Reviewed 2026-12-01–02. These are engineering integration decisions, not a transfer of third-party artwork ownership. Current terms must be rechecked before a release. The registry and PROVIDERS.md distinguish implemented adapters from credentials or browser access.
 
 | Provider | Official reference | Decision |
 | --- | --- | --- |
@@ -18,5 +18,12 @@ Reviewed 2026-12-01. These are engineering integration decisions, not a transfer
 | Unsplash | https://help.unsplash.com/en/articles/2511245-unsplash-api-guidelines | Unofficial clients and wallpaper apps prohibited by current guidelines. Key confidentiality, hotlinking, attribution and download tracking also required. Browser only unless explicit permission is obtained. |
 | Pixabay | https://pixabay.com/api/docs/ | API key, 24-hour query caching, attribution and temporary-only image hotlinking rules. Adapter remains disabled until caching/usage compliance and credentials are configured. |
 | Flickr | https://www.flickr.com/services/api/ and https://www.flickr.com/services/api/misc.api_keys.html | Application key required; noncommercial use available and commercial use needs prior permission. Native adapter remains pending. |
+| Yande.re | https://yande.re/help/api | Public read-only legacy JSON search, 24 items/page within the documented 100-item limit; `s` means safe, `q` questionable, `e` explicit. No legacy password-hash authentication is implemented. Preserve original artist-source links; no download/reuse license inferred. |
+| Konachan | https://konachan.com/help/api | Same documented legacy public read-only contract, with safe-only tag filtering and rating validation. Thumbnails are distinct from original images. No account password or password-hash authentication. |
+| Danbooru | https://danbooru.donmai.us/wiki_pages/help:api | Current guidance asks clients to identify with a Danbooru user ID in User-Agent. No such account identity is configured. A two-item general-rated API response was retrieved while reviewing documentation, but native use remains disabled until identification is configured. Danbooru `s` means sensitive, unlike legacy Moebooru `s`; never share that rating mapping blindly. |
+| GIPHY | https://developers.giphy.com/docs/api/ | API key and current approved integration required. Dedicated original-order section, client-side request requirements, attribution and no prohibited caching/proxying. No native adapter or content persistence is enabled. |
+| KLIPY | https://docs.klipy.com/ and https://klipy.com/support/api-terms | Developer key, attribution, view/share triggers and terms compliance required. Current terms prohibit content caching/storage except search thumbnails in the user's app. Native adapter and public metadata persistence remain disabled until a compliant key-backed flow exists. |
+| Imgur | https://apidocs.imgur.com/ | Public read-only resources need registered Client-ID authorization; OAuth is needed for account operations. No registered Yasomi client ID configured. |
+| Reddit | https://support.reddithelp.com/hc/en-us/articles/42728983564564-Responsible-Builder-Policy and https://support.reddithelp.com/hc/en-us/articles/14945211791892-Developer-Platform-Accessing-Reddit-Data | Explicit API approval required before accessing Reddit data. No approved app configured; browser-only fallback, no unauthenticated JSON scraping. |
 
 Remaining providers still require their own current official documentation and access review. They remain disabled for native searches; a registered card is not a claim of a completed integration.

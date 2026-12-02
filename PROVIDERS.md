@@ -1,6 +1,6 @@
 # Provider compatibility
 
-Registry snapshot: 2026-12-01. Credential status does not mean an adapter exists. Only the native-search column describes implemented API search. Browser mode opens the provider homepage externally; it does not scrape or emulate platform features.
+Registry snapshot: 2026-12-02. Credential status does not mean an adapter exists. Only the native-search column describes implemented API search. Browser mode opens the provider homepage externally; it does not scrape or emulate platform features.
 
 | Provider | Status | Native search | Features / restrictions | Last successful live API test |
 | --- | --- | --- | --- | --- |
@@ -8,11 +8,11 @@ Registry snapshot: 2026-12-01. Credential status does not mean an adapter exists
 | [Tumblr](https://www.tumblr.com) | Browser only | No | API integration pending approved credentials and terms review | Not tested |
 | [Flickr](https://www.flickr.com) | Requires API key | No | API integration pending credentials | Not tested |
 | [Pixiv](https://www.pixiv.net) | Browser only | No | No unapproved private API or session-cookie access | Not tested |
-| [Safebooru](https://safebooru.org) | Experimental | Yes | Public API search; known safe ratings enforced; downloads disabled without reusable license | 2026-12-01 HTTP 200; Rust smoke result in docs/STATUS.md |
-| [Danbooru](https://danbooru.donmai.us) | Browser only | No | API implementation pending terms and rating mapping | Not tested |
+| [Safebooru](https://safebooru.org) | Experimental | Yes | Public API search; known safe ratings enforced; downloads disabled without reusable license | 2026-12-02 HTTP 200; Rust smoke result in docs/STATUS.md |
+| [Danbooru](https://danbooru.donmai.us) | Requires account | No | Official client guidance requests an identifying Danbooru user ID; no account identity configured, external browser only | Not tested |
 | [Gelbooru](https://gelbooru.com) | Browser only | No | API implementation pending authorized access | Not tested |
-| [Yande.re](https://yande.re) | Browser only | No | API implementation pending terms and rating mapping | Not tested |
-| [Konachan](https://konachan.com) | Browser only | No | API implementation pending terms and rating mapping | Not tested |
+| [Yande.re](https://yande.re) | Experimental | Yes | Public legacy API search; safe ratings enforced; uploader is not inferred as artist; downloads disabled without license | 2026-12-02 HTTP 200; Rust smoke result in docs/STATUS.md |
+| [Konachan](https://konachan.com) | Experimental | Yes | Public legacy API search; safe ratings enforced; original artist sources preserved; downloads disabled without license | 2026-12-02 HTTP 200; Rust smoke result in docs/STATUS.md |
 | [DeviantArt](https://www.deviantart.com) | Requires developer approval | No | OAuth application required; adapter not yet implemented | Not tested |
 | [ArtStation](https://www.artstation.com) | Browser only | No | Use external browser; no anti-bot bypass | Not tested |
 | [GIPHY](https://giphy.com) | Requires API key | No | Not integrated: requires approved client-side requests and dedicated grid | Not tested |
@@ -21,19 +21,19 @@ Registry snapshot: 2026-12-01. Credential status does not mean an adapter exists
 | [Imgur](https://imgur.com) | Requires developer approval | No | Approved API application needed; adapter pending | Not tested |
 | [Reddit](https://www.reddit.com) | Requires developer approval | No | Authorized API access required; adapter pending | Not tested |
 | [Lemmy](https://join-lemmy.org) | Browser only | No | Instance selection and moderation policy pending | Not tested |
-| [Wallhaven](https://wallhaven.cc) | Experimental | Yes | Anonymous SFW/sketchy API search; NSFW requires a key and is not enabled; downloads disabled without license | 2026-12-01 HTTP 200; Rust smoke result in docs/STATUS.md |
+| [Wallhaven](https://wallhaven.cc) | Experimental | Yes | Anonymous SFW/sketchy API search; NSFW requires a key and is not enabled; downloads disabled without license | 2026-12-02 HTTP 200; Rust smoke result in docs/STATUS.md |
 | [Wallpaper Abyss](https://wall.alphacoders.com) | Browser only | No | Approved API access not configured | Not tested |
 | [Unsplash](https://unsplash.com) | Browser only | No | API guidelines prohibit unofficial clients and wallpaper apps; native integration needs explicit permission | Not tested |
 | [Pexels](https://www.pexels.com) | Browser only | No | API rules prohibit image-library and wallpaper app replication; native integration needs explicit permission | Not tested |
 | [Pixabay](https://pixabay.com) | Requires API key | No | API integration pending credentials | Not tested |
 | [500px](https://500px.com) | Browser only | No | No authorized current API configured | Not tested |
-| [Openverse](https://openverse.org) | Experimental | Yes | Anonymous API, conservative safe filter; preserve source attribution | 2026-12-01 HTTP 200; Rust smoke result in docs/STATUS.md |
-| [Wikimedia Commons](https://commons.wikimedia.org) | Experimental | Yes | No content rating: hidden in safe-only mode; per-file license required | 2026-12-01 HTTP 200; Rust smoke result in docs/STATUS.md |
-| [Internet Archive](https://archive.org) | Experimental | Yes | Image-item search and preview; unrated content hidden in safe-only mode; original-file downloads not enabled | 2026-12-01 HTTP 200; Rust smoke result in docs/STATUS.md |
-| [The Metropolitan Museum of Art](https://www.metmuseum.org) | Experimental | Yes | v1.1 paginated search; public-domain objects with images only; unrated content hidden in safe-only mode | 2026-12-01 HTTP 200; Rust smoke result in docs/STATUS.md |
-| [Art Institute of Chicago](https://www.artic.edu) | Experimental | Yes | Public-domain images only; unrated images hidden by safe-only mode | 2026-12-01 HTTP 200; Rust smoke result in docs/STATUS.md |
+| [Openverse](https://openverse.org) | Experimental | Yes | Anonymous API, conservative safe filter; preserve source attribution | 2026-12-02 HTTP 200; Rust smoke result in docs/STATUS.md |
+| [Wikimedia Commons](https://commons.wikimedia.org) | Experimental | Yes | No content rating: hidden in safe-only mode; per-file license required | 2026-12-02 HTTP 200; Rust smoke result in docs/STATUS.md |
+| [Internet Archive](https://archive.org) | Experimental | Yes | Image-item search and preview; unrated content hidden in safe-only mode; original-file downloads not enabled | 2026-12-02 HTTP 200; Rust smoke result in docs/STATUS.md |
+| [The Metropolitan Museum of Art](https://www.metmuseum.org) | Experimental | Yes | v1.1 paginated search; public-domain objects with images only; unrated content hidden in safe-only mode | 2026-12-02 HTTP 200; Rust smoke result in docs/STATUS.md |
+| [Art Institute of Chicago](https://www.artic.edu) | Experimental | Yes | Public-domain images only; unrated images hidden by safe-only mode | 2026-12-02 HTTP 200; Rust smoke result in docs/STATUS.md |
 | [Smithsonian Open Access](https://www.si.edu) | Requires API key | No | API key required; adapter pending | Not tested |
-| [NASA Image and Video Library](https://images.nasa.gov) | Experimental | Yes | Unrated images hidden by safe-only mode; source usage rules apply | 2026-12-01 HTTP 200; Rust smoke result in docs/STATUS.md |
+| [NASA Image and Video Library](https://images.nasa.gov) | Experimental | Yes | Unrated images hidden by safe-only mode; source usage rules apply | 2026-12-02 HTTP 200; Rust smoke result in docs/STATUS.md |
 
 ## Verified official implementation references
 
@@ -49,4 +49,4 @@ Current terms and approved credentials for the remaining adapters have not been 
 
 GIPHY is disabled: a future adapter must use its required client-side request flow, dedicated section, attribution and caching restrictions. No GIPHY content is mixed into the engine grid or persisted. Equivalent provider restrictions must be enforced before enabling other integrations.
 
-See [provider terms decisions](docs/PROVIDER_TERMS.md) for all eight adapter references and the Pexels/Unsplash restrictions. Pinterest's optional read-only account API is separate from public image search; see [authentication setup](docs/PINTEREST.md). Registry capability flags identify implemented operations, while provider status identifies configuration/access requirements.
+See [provider terms decisions](docs/PROVIDER_TERMS.md) for all implemented adapter references and the Pexels/Unsplash restrictions. Pinterest's optional read-only account API is separate from public image search; see [authentication setup](docs/PINTEREST.md). Registry capability flags identify implemented operations, while provider status identifies configuration/access requirements.

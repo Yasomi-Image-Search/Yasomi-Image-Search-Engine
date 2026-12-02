@@ -26,13 +26,18 @@ async fn live_provider_searches() {
         ("wallhaven", "landscape"),
         ("archive", "moon"),
         ("met", "sunflowers"),
+        ("yandere", "landscape"),
+        ("konachan", "landscape"),
     ] {
         let r = SearchRequest {
             protocol_version: 1,
             query: query.into(),
             providers: vec![id.into()],
             page: 1,
-            safe_only: false,
+            safe_only: matches!(
+                id,
+                "openverse" | "safebooru" | "wallhaven" | "yandere" | "konachan"
+            ),
             excluded_tags: vec![],
         };
         let response = e.search(r, CancellationToken::new()).await.unwrap();

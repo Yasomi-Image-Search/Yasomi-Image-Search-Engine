@@ -14,6 +14,8 @@ The JSON boundary is `api::present_results_json`. Its request has `results` (com
 
 ## Bounded public thumbnail cache
 
+Provider policy is independent of adapter availability: enabling a future search adapter does not automatically grant caching, public metadata storage or aggregation permission. Private account records and restricted providers such as GIPHY and KLIPY are excluded.
+
 `api::cached_media_bytes(provider, url, max_bytes)` uses the shared DNS-pinned, HTTPS-redirect-validated media loader, with at most 12 MiB per thumbnail. The default cache retains at most 32 MiB of encoded content for five minutes. It has a separate 512-entry ceiling and 4,096-byte URL limit to bound key/entry overhead. Cache byte accounting describes retained encoded content; decoded client images and clones held by callers have their own memory budgets.
 
 `api::configure_media_cache(budget_bytes, ttl_seconds)` changes retention and immediately clears previous entries. Zero budget or zero TTL disables retention. Maximum content budget is 512 MiB and maximum retention is 24 hours. `api::clear_media_cache` releases the cache's references. Typed `cache::MediaCache` also supports explicit expiry and least-recently-used eviction.

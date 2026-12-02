@@ -13,6 +13,8 @@ pub enum EngineError {
     Network(#[source] reqwest::Error),
     #[error("provider returned HTTP {0}")]
     Http(u16),
+    #[error("provider returned HTTP {status}; retry after {retry_after_secs} seconds")]
+    RetryAfter { status: u16, retry_after_secs: u64 },
     #[error("response exceeds the configured size limit")]
     TooLarge,
     #[error("invalid provider response: {0}")]

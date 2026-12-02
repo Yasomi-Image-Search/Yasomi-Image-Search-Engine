@@ -2,7 +2,7 @@
 use crate::{EngineError, Media, providers};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
-use std::collections::{BTreeMap, HashMap, VecDeque};
+use std::collections::{BTreeMap, HashMap, HashSet, VecDeque};
 
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "snake_case")]
@@ -151,9 +151,17 @@ pub fn group(
     if results.len() > 3000 {
         return Err(EngineError::Invalid("too many results to group".into()));
     }
-    if results.iter().any(|m| m.provider == "giphy") {
+    let permitted: HashSet<_> = providers::registry()
+        .into_iter()
+        .filter(|p| p.policy.unified_grid)
+        .map(|p| p.id)
+        .collect();
+    if results
+        .iter()
+        .any(|m| !permitted.contains(m.provider.as_str()))
+    {
         return Err(EngineError::Invalid(
-            "GIPHY requires an independent unmodified section".into(),
+            "provider requires an independent section or is unavailable for aggregation".into(),
         ));
     }
     let mut parents: Vec<_> = (0..results.len()).collect();
@@ -247,11 +255,19 @@ pub fn order(
     mode: Ordering,
     provider_order: &[String],
 ) -> Result<(), EngineError> {
+    let permitted: HashSet<_> = providers::registry()
+        .into_iter()
+        .filter(|p| p.policy.unified_grid)
+        .map(|p| p.id)
+        .collect();
     if groups.iter().any(|g| {
-        g.sources.iter().any(|m| m.provider == "giphy") || g.representative.provider == "giphy"
+        g.sources
+            .iter()
+            .chain(std::iter::once(&g.representative))
+            .any(|m| !permitted.contains(m.provider.as_str()))
     }) {
         return Err(EngineError::Invalid(
-            "GIPHY results must retain their original section and ordering".into(),
+            "provider does not permit unified result ordering".into(),
         ));
     }
     if mode == Ordering::ProviderOrder {

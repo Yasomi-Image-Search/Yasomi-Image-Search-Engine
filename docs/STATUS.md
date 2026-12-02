@@ -8,7 +8,7 @@ On 2026-12-01, direct public `moon` requests to Openverse, NASA, Art Institute a
 
 ## Outstanding engine features
 
-- Remaining 22 native provider adapters or documented access/terms restrictions.
+- Remaining 20 native provider adapters or documented access/terms restrictions.
 - Pinterest approved credentials, live confidential-service deployment, write-scope escalation and account write actions. Read-only service/client APIs and mocked refresh verification are implemented.
 - Client integration/QA for the engine's exact duplicate-source groups, optional permitted thumbnail fingerprints and balanced/local relevance ordering.
 - Client integration/QA for shared cache configuration, expiry and eviction. Download queues/history currently belong to clients; crash-safe resume is still pending.
@@ -44,3 +44,13 @@ Pexels and Unsplash remain external-browser providers because their current offi
 - Added source-preserving exact/perceptual grouping, local/balanced ordering and bounded expiring public-thumbnail caching. Existing JSON search contract is unchanged.
 - `cargo test --workspace --all-features --locked`: 49 unit tests + 1 recorded-response integration test passed; live API test remains opt-in. Strict Clippy passed.
 - These new library APIs still require client integration and native workflow verification. No client feature claim is inferred from a library test.
+
+## Rate-limit follow-up
+
+The engine now parses both seconds and HTTP-date `Retry-After` values, avoids early retries and retains a provider cooldown across later searches. Waiting does not hold the provider gate lock and remains cancellable. Unrepresentable cooldowns disable that engine instance's provider instead of overflowing or retrying early. A local mock HTTP server verifies the long-date response without contacting a live provider.
+
+## 2026-12-02 additional providers
+
+Final local regression check after provider-policy enforcement: `cargo test --workspace --all-features --locked` passed 56 unit tests plus one recorded-response integration test; strict Clippy passed. Policies for public metadata storage, thumbnail caching and aggregation are explicit and independent of adapter availability. Private account records, GIPHY, KLIPY and unknown providers are rejected by public favorites/cache/aggregation APIs.
+
+Yande.re and Konachan read-only public API adapters now enforce their documented legacy ratings and preserve original source links without inferring artist ownership or reusable licenses. Native smoke searches passed against all ten implemented providers in 7.10 seconds. Rated-provider test requests use safe-only filtering; unrated archival providers use an explicit unrated test option. New adapter/rate-limit/persistence changes need their own CI run.

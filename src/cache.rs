@@ -54,7 +54,7 @@ impl MediaCache {
         if url.len() > 4096
             || !providers::registry()
                 .iter()
-                .any(|p| p.id == provider && p.search)
+                .any(|p| p.id == provider && p.search && p.policy.cache_search_thumbnails)
         {
             return Err(EngineError::Invalid(
                 "provider or URL is not eligible for this cache".into(),

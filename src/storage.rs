@@ -62,8 +62,13 @@ impl Store {
         Ok(Self { connection })
     }
     pub fn favorite(&self, m: &Media) -> Result<(), EngineError> {
-        if m.provider == "giphy" {
-            return Err(EngineError::Invalid("GIPHY persistence prohibited".into()));
+        if !crate::providers::registry()
+            .iter()
+            .any(|p| p.id == m.provider && p.policy.store_public_metadata)
+        {
+            return Err(EngineError::Invalid(
+                "provider does not permit public metadata persistence".into(),
+            ));
         }
         self.connection.execute("INSERT INTO favorites(provider,media_id,metadata) VALUES (?1,?2,?3) ON CONFLICT(provider,media_id) DO UPDATE SET metadata=excluded.metadata",params![m.provider,m.id,serde_json::to_string(m)?])?;
         Ok(())
@@ -173,6 +178,20 @@ impl Store {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn private_and_restricted_media_never_enter_public_favorites() {
+        let store = Store::memory().unwrap();
+        for provider in ["pinterest", "giphy", "klipy", "unknown"] {
+            let media = Media::empty(
+                provider,
+                "private".into(),
+                "Private account item".into(),
+                "https://example.org/private".into(),
+            );
+            assert!(store.favorite(&media).is_err());
+        }
+        assert!(store.favorites().unwrap().is_empty());
+    }
     #[test]
     fn migrates_and_preserves() {
         let dir = tempfile::tempdir().unwrap();

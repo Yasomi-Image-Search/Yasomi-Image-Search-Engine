@@ -17,6 +17,11 @@
       "artist_profiles": false,
       "account_authentication": true,
       "account_collections": true
+    },
+    "policy": {
+      "cache_search_thumbnails": false,
+      "store_public_metadata": false,
+      "unified_grid": false
     }
   },
   {
@@ -37,6 +42,11 @@
       "artist_profiles": false,
       "account_authentication": false,
       "account_collections": false
+    },
+    "policy": {
+      "cache_search_thumbnails": false,
+      "store_public_metadata": false,
+      "unified_grid": false
     }
   },
   {
@@ -57,6 +67,11 @@
       "artist_profiles": false,
       "account_authentication": false,
       "account_collections": false
+    },
+    "policy": {
+      "cache_search_thumbnails": false,
+      "store_public_metadata": false,
+      "unified_grid": false
     }
   },
   {
@@ -77,6 +92,11 @@
       "artist_profiles": false,
       "account_authentication": false,
       "account_collections": false
+    },
+    "policy": {
+      "cache_search_thumbnails": false,
+      "store_public_metadata": false,
+      "unified_grid": false
     }
   },
   {
@@ -97,17 +117,22 @@
       "artist_profiles": false,
       "account_authentication": false,
       "account_collections": false
+    },
+    "policy": {
+      "cache_search_thumbnails": true,
+      "store_public_metadata": true,
+      "unified_grid": true
     }
   },
   {
     "id": "danbooru",
     "name": "Danbooru",
     "category": "Illustrations",
-    "status": "Browser only",
+    "status": "Requires account",
     "homepage": "https://danbooru.donmai.us",
     "search": false,
     "aggregation": "unified",
-    "note": "API implementation pending terms and rating mapping",
+    "note": "Official client guidance requests an identifying Danbooru user ID; no account identity configured, external browser only",
     "capabilities": {
       "search": false,
       "pagination": false,
@@ -117,6 +142,11 @@
       "artist_profiles": false,
       "account_authentication": false,
       "account_collections": false
+    },
+    "policy": {
+      "cache_search_thumbnails": false,
+      "store_public_metadata": false,
+      "unified_grid": false
     }
   },
   {
@@ -137,46 +167,61 @@
       "artist_profiles": false,
       "account_authentication": false,
       "account_collections": false
+    },
+    "policy": {
+      "cache_search_thumbnails": false,
+      "store_public_metadata": false,
+      "unified_grid": false
     }
   },
   {
     "id": "yandere",
     "name": "Yande.re",
     "category": "Illustrations",
-    "status": "Browser only",
+    "status": "Experimental",
     "homepage": "https://yande.re",
-    "search": false,
+    "search": true,
     "aggregation": "unified",
-    "note": "API implementation pending terms and rating mapping",
+    "note": "Public legacy API search; safe ratings enforced; uploader is not inferred as artist; downloads disabled without license",
     "capabilities": {
-      "search": false,
-      "pagination": false,
+      "search": true,
+      "pagination": true,
       "trending": false,
       "details": false,
-      "tags": false,
+      "tags": true,
       "artist_profiles": false,
       "account_authentication": false,
       "account_collections": false
+    },
+    "policy": {
+      "cache_search_thumbnails": true,
+      "store_public_metadata": true,
+      "unified_grid": true
     }
   },
   {
     "id": "konachan",
     "name": "Konachan",
     "category": "Illustrations",
-    "status": "Browser only",
+    "status": "Experimental",
     "homepage": "https://konachan.com",
-    "search": false,
+    "search": true,
     "aggregation": "unified",
-    "note": "API implementation pending terms and rating mapping",
+    "note": "Public legacy API search; safe ratings enforced; original artist sources preserved; downloads disabled without license",
     "capabilities": {
-      "search": false,
-      "pagination": false,
+      "search": true,
+      "pagination": true,
       "trending": false,
       "details": false,
-      "tags": false,
+      "tags": true,
       "artist_profiles": false,
       "account_authentication": false,
       "account_collections": false
+    },
+    "policy": {
+      "cache_search_thumbnails": true,
+      "store_public_metadata": true,
+      "unified_grid": true
     }
   },
   {
@@ -197,6 +242,11 @@
       "artist_profiles": false,
       "account_authentication": false,
       "account_collections": false
+    },
+    "policy": {
+      "cache_search_thumbnails": false,
+      "store_public_metadata": false,
+      "unified_grid": false
     }
   },
   {
@@ -217,6 +267,11 @@
       "artist_profiles": false,
       "account_authentication": false,
       "account_collections": false
+    },
+    "policy": {
+      "cache_search_thumbnails": false,
+      "store_public_metadata": false,
+      "unified_grid": false
     }
   },
   {
@@ -237,6 +292,11 @@
       "artist_profiles": false,
       "account_authentication": false,
       "account_collections": false
+    },
+    "policy": {
+      "cache_search_thumbnails": false,
+      "store_public_metadata": false,
+      "unified_grid": false
     }
   },
   {
@@ -257,6 +317,11 @@
       "artist_profiles": false,
       "account_authentication": false,
       "account_collections": false
+    },
+    "policy": {
+      "cache_search_thumbnails": false,
+      "store_public_metadata": false,
+      "unified_grid": false
     }
   },
   {
@@ -277,6 +342,11 @@
       "artist_profiles": false,
       "account_authentication": false,
       "account_collections": false
+    },
+    "policy": {
+      "cache_search_thumbnails": false,
+      "store_public_metadata": false,
+      "unified_grid": false
     }
   },
   {
@@ -297,6 +367,11 @@
       "artist_profiles": false,
       "account_authentication": false,
       "account_collections": false
+    },
+    "policy": {
+      "cache_search_thumbnails": false,
+      "store_public_metadata": false,
+      "unified_grid": false
     }
   },
   {
@@ -317,6 +392,11 @@
       "artist_profiles": false,
       "account_authentication": false,
       "account_collections": false
+    },
+    "policy": {
+      "cache_search_thumbnails": false,
+      "store_public_metadata": false,
+      "unified_grid": false
     }
   },
   {
@@ -337,6 +417,11 @@
       "artist_profiles": false,
       "account_authentication": false,
       "account_collections": false
+    },
+    "policy": {
+      "cache_search_thumbnails": false,
+      "store_public_metadata": false,
+      "unified_grid": false
     }
   },
   {
@@ -357,6 +442,11 @@
       "artist_profiles": false,
       "account_authentication": false,
       "account_collections": false
+    },
+    "policy": {
+      "cache_search_thumbnails": true,
+      "store_public_metadata": true,
+      "unified_grid": true
     }
   },
   {
@@ -377,6 +467,11 @@
       "artist_profiles": false,
       "account_authentication": false,
       "account_collections": false
+    },
+    "policy": {
+      "cache_search_thumbnails": false,
+      "store_public_metadata": false,
+      "unified_grid": false
     }
   },
   {
@@ -397,6 +492,11 @@
       "artist_profiles": false,
       "account_authentication": false,
       "account_collections": false
+    },
+    "policy": {
+      "cache_search_thumbnails": false,
+      "store_public_metadata": false,
+      "unified_grid": false
     }
   },
   {
@@ -417,6 +517,11 @@
       "artist_profiles": false,
       "account_authentication": false,
       "account_collections": false
+    },
+    "policy": {
+      "cache_search_thumbnails": false,
+      "store_public_metadata": false,
+      "unified_grid": false
     }
   },
   {
@@ -437,6 +542,11 @@
       "artist_profiles": false,
       "account_authentication": false,
       "account_collections": false
+    },
+    "policy": {
+      "cache_search_thumbnails": false,
+      "store_public_metadata": false,
+      "unified_grid": false
     }
   },
   {
@@ -457,6 +567,11 @@
       "artist_profiles": false,
       "account_authentication": false,
       "account_collections": false
+    },
+    "policy": {
+      "cache_search_thumbnails": false,
+      "store_public_metadata": false,
+      "unified_grid": false
     }
   },
   {
@@ -477,6 +592,11 @@
       "artist_profiles": false,
       "account_authentication": false,
       "account_collections": false
+    },
+    "policy": {
+      "cache_search_thumbnails": true,
+      "store_public_metadata": true,
+      "unified_grid": true
     }
   },
   {
@@ -497,6 +617,11 @@
       "artist_profiles": false,
       "account_authentication": false,
       "account_collections": false
+    },
+    "policy": {
+      "cache_search_thumbnails": true,
+      "store_public_metadata": true,
+      "unified_grid": true
     }
   },
   {
@@ -517,6 +642,11 @@
       "artist_profiles": false,
       "account_authentication": false,
       "account_collections": false
+    },
+    "policy": {
+      "cache_search_thumbnails": true,
+      "store_public_metadata": true,
+      "unified_grid": true
     }
   },
   {
@@ -537,6 +667,11 @@
       "artist_profiles": false,
       "account_authentication": false,
       "account_collections": false
+    },
+    "policy": {
+      "cache_search_thumbnails": true,
+      "store_public_metadata": true,
+      "unified_grid": true
     }
   },
   {
@@ -557,6 +692,11 @@
       "artist_profiles": false,
       "account_authentication": false,
       "account_collections": false
+    },
+    "policy": {
+      "cache_search_thumbnails": true,
+      "store_public_metadata": true,
+      "unified_grid": true
     }
   },
   {
@@ -577,6 +717,11 @@
       "artist_profiles": false,
       "account_authentication": false,
       "account_collections": false
+    },
+    "policy": {
+      "cache_search_thumbnails": false,
+      "store_public_metadata": false,
+      "unified_grid": false
     }
   },
   {
@@ -597,6 +742,11 @@
       "artist_profiles": false,
       "account_authentication": false,
       "account_collections": false
+    },
+    "policy": {
+      "cache_search_thumbnails": true,
+      "store_public_metadata": true,
+      "unified_grid": true
     }
   }
 ]

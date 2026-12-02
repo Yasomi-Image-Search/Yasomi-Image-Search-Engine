@@ -1,12 +1,15 @@
 //! Provider registry advertises implemented capabilities only.
 pub mod archive;
 pub mod artic;
+pub mod konachan;
 pub mod met;
+mod moebooru;
 pub mod nasa;
 pub mod openverse;
 pub mod safebooru;
 pub mod wallhaven;
 pub mod wikimedia;
+pub mod yandere;
 use crate::{model::*, network};
 use serde::Serialize;
 use serde_json::Value;
@@ -25,6 +28,13 @@ pub struct Capabilities {
 }
 
 #[derive(Debug, Clone, Serialize)]
+pub struct ProviderPolicy {
+    pub cache_search_thumbnails: bool,
+    pub store_public_metadata: bool,
+    pub unified_grid: bool,
+}
+
+#[derive(Debug, Clone, Serialize)]
 pub struct ProviderInfo {
     pub id: &'static str,
     pub name: &'static str,
@@ -35,6 +45,7 @@ pub struct ProviderInfo {
     pub aggregation: &'static str,
     pub note: &'static str,
     pub capabilities: Capabilities,
+    pub policy: ProviderPolicy,
 }
 pub fn registry() -> Vec<ProviderInfo> {
     [
@@ -82,9 +93,9 @@ pub fn registry() -> Vec<ProviderInfo> {
             "danbooru",
             "Danbooru",
             "Illustrations",
-            "Browser only",
+            "Requires account",
             "https://danbooru.donmai.us",
-            "API implementation pending terms and rating mapping",
+            "Official client guidance requests an identifying Danbooru user ID; no account identity configured, external browser only",
         ),
         (
             "gelbooru",
@@ -98,17 +109,17 @@ pub fn registry() -> Vec<ProviderInfo> {
             "yandere",
             "Yande.re",
             "Illustrations",
-            "Browser only",
+            "Experimental",
             "https://yande.re",
-            "API implementation pending terms and rating mapping",
+            "Public legacy API search; safe ratings enforced; uploader is not inferred as artist; downloads disabled without license",
         ),
         (
             "konachan",
             "Konachan",
             "Illustrations",
-            "Browser only",
+            "Experimental",
             "https://konachan.com",
-            "API implementation pending terms and rating mapping",
+            "Public legacy API search; safe ratings enforced; original artist sources preserved; downloads disabled without license",
         ),
         (
             "deviantart",
@@ -288,12 +299,17 @@ pub fn registry() -> Vec<ProviderInfo> {
             status,
             homepage,
             note,
-            search: matches!(id, "openverse" | "wikimedia" | "artic" | "nasa" | "safebooru" | "wallhaven" | "archive" | "met"),
+            search: supports_native_search(id),
             capabilities:Capabilities{
-                search:matches!(id,"openverse"|"wikimedia"|"artic"|"nasa"|"safebooru"|"wallhaven"|"archive"|"met"),
-                pagination:matches!(id,"openverse"|"wikimedia"|"artic"|"nasa"|"safebooru"|"wallhaven"|"archive"|"met"),
-                trending:false,details:false,tags:matches!(id,"openverse"|"nasa"|"safebooru"|"wallhaven"|"met"),artist_profiles:false,
+                search:supports_native_search(id),
+                pagination:supports_native_search(id),
+                trending:false,details:false,tags:matches!(id,"openverse"|"nasa"|"safebooru"|"wallhaven"|"met"|"yandere"|"konachan"),artist_profiles:false,
                 account_authentication:id=="pinterest",account_collections:id=="pinterest",
+            },
+            policy:ProviderPolicy{
+                cache_search_thumbnails:reviewed_public_storage(id),
+                store_public_metadata:reviewed_public_storage(id),
+                unified_grid:reviewed_public_storage(id),
             },
             aggregation: if id == "giphy" {
                 "dedicated_section"
@@ -303,6 +319,39 @@ pub fn registry() -> Vec<ProviderInfo> {
         },
     )
     .collect()
+}
+
+fn supports_native_search(id: &str) -> bool {
+    matches!(
+        id,
+        "openverse"
+            | "wikimedia"
+            | "artic"
+            | "nasa"
+            | "safebooru"
+            | "wallhaven"
+            | "archive"
+            | "met"
+            | "yandere"
+            | "konachan"
+    )
+}
+
+// Enabling search must not implicitly grant aggregation or persistence rights.
+fn reviewed_public_storage(id: &str) -> bool {
+    matches!(
+        id,
+        "openverse"
+            | "wikimedia"
+            | "artic"
+            | "nasa"
+            | "safebooru"
+            | "wallhaven"
+            | "archive"
+            | "met"
+            | "yandere"
+            | "konachan"
+    )
 }
 
 pub fn text(v: &Value, key: &str) -> Option<String> {
@@ -369,6 +418,8 @@ pub async fn search(
         "wallhaven" => wallhaven::search(client, request, cancel).await,
         "archive" => archive::search(client, request, cancel).await,
         "met" => met::search(client, request, cancel).await,
+        "yandere" => yandere::search(client, request, cancel).await,
+        "konachan" => konachan::search(client, request, cancel).await,
         _ => Err(EngineError::Unavailable(id.into())),
     }
 }

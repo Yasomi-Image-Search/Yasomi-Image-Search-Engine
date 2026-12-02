@@ -23,6 +23,7 @@ rusqlite = { version = "=0.43.0", default-features = false, features = ["cache",
 sha2 = "0.10"
 rand = "0.9"
 tracing = "0.1"
+httpdate = "=1.0.3"
 flutter_rust_bridge = { version = "=2.11.1", optional = true }
 axum = { version = "=0.8.9", optional = true }
 

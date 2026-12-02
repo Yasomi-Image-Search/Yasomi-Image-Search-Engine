@@ -2775,6 +2775,7 @@ dependencies = [
  "axum",
  "flutter_rust_bridge",
  "futures-util",
+ "httpdate",
  "keyring",
  "rand 0.9.5",
  "reqwest",
