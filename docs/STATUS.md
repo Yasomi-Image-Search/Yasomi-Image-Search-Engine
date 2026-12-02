@@ -8,7 +8,7 @@ On 2026-12-01, direct public `moon` requests to Openverse, NASA, Art Institute a
 
 ## Outstanding engine features
 
-- Remaining 20 native provider adapters or documented access/terms restrictions.
+- Remaining 19 native providers have documented credential/access/terms restrictions; native adapters remain disabled.
 - Pinterest approved credentials, live confidential-service deployment, write-scope escalation and account write actions. Read-only service/client APIs and mocked refresh verification are implemented.
 - Client integration/QA for the engine's exact duplicate-source groups, optional permitted thumbnail fingerprints and balanced/local relevance ordering.
 - Client integration/QA for shared cache configuration, expiry and eviction. Download queues/history currently belong to clients; crash-safe resume is still pending.
@@ -54,3 +54,11 @@ The engine now parses both seconds and HTTP-date `Retry-After` values, avoids ea
 Final local regression check after provider-policy enforcement: `cargo test --workspace --all-features --locked` passed 56 unit tests plus one recorded-response integration test; strict Clippy passed. Policies for public metadata storage, thumbnail caching and aggregation are explicit and independent of adapter availability. Private account records, GIPHY, KLIPY and unknown providers are rejected by public favorites/cache/aggregation APIs.
 
 Yande.re and Konachan read-only public API adapters now enforce their documented legacy ratings and preserve original source links without inferring artist ownership or reusable licenses. Native smoke searches passed against all ten implemented providers in 7.10 seconds. Rated-provider test requests use safe-only filtering; unrated archival providers use an explicit unrated test option. New adapter/rate-limit/persistence changes need their own CI run.
+
+## Lemmy and completed provider review
+
+All 30 provider decisions now have official references in [PROVIDER_TERMS.md](PROVIDER_TERMS.md). This completes the access review, not the disabled integrations. Current KLIPY requirements include original order/composition, delivery tracking and advertising; its native adapter stays disabled until those requirements can be met with approved access.
+
+The explicit lemmy.world API v3 adapter searches direct image posts, excludes deleted/removed records and article preview thumbnails, preserves uploader attribution separately from unknown original authorship, and never infers reusable rights. Safe-only results require both post and community to explicitly be non-NSFW. Other instances are not implicitly supported; lemmy.world terms require users to be 18+.
+
+The opt-in native smoke test passed against all eleven adapters in 6.90 seconds on 2026-12-02. This measures test duration, not a client benchmark. The full deterministic suite passed 59 unit tests plus one recorded-response integration test; strict Clippy passed. Local mock HTTP tests require sandbox network permission; without it, their connections fail. Pushed predecessor `4f19411` passed Windows, Linux and secret-scan CI in [run 46964766187](https://github.com/Yasomi-Image-Search/Yasomi-Image-Search-Engine/actions/runs/46964766187); the new Lemmy revision needs its own CI result.

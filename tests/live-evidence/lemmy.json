@@ -1,0 +1,50 @@
+{
+  "posts": [
+    {
+      "post": {
+        "id": 2425479,
+        "name": "The BBC on Mastodon: experimenting with distributed and decentralised social media",
+        "url": "https://www.bbc.co.uk/rd/blog/2023-07-mastodon-distributed-decentralised-fediverse-activitypub",
+        "ap_id": "https://lemmy.world/post/2425479",
+        "thumbnail_url": "https://lemmy.world/pictrs/image/1ee26c20-6d33-4f21-af0e-4e19b0d43e62.png",
+        "published": "2023-07-31T15:37:28.276591Z",
+        "nsfw": false,
+        "deleted": false,
+        "removed": false
+      },
+      "community": {
+        "name": "fediverse",
+        "nsfw": false,
+        "deleted": false,
+        "removed": false
+      },
+      "creator": {
+        "name": "jocanib",
+        "actor_id": "https://lemmy.world/u/jocanib"
+      }
+    },
+    {
+      "post": {
+        "id": 25390812,
+        "name": "Votes for billionaires, shocked when billionaires act like billionaires",
+        "url": "https://i.postimg.cc/Ls1RfCxn/u72tq4y3b9ie1.jpg",
+        "ap_id": "https://lemmy.dbzer0.com/post/37478220",
+        "thumbnail_url": "https://lemmy.dbzer0.com/pictrs/image/e3a740e2-8c81-443d-952f-2f07dafdfa32.webp",
+        "published": "2025-02-10T13:02:39.475975Z",
+        "nsfw": false,
+        "deleted": false,
+        "removed": false
+      },
+      "community": {
+        "name": "leopardsatemyface",
+        "nsfw": false,
+        "deleted": false,
+        "removed": false
+      },
+      "creator": {
+        "name": "Blaze",
+        "actor_id": "https://lemmy.dbzer0.com/u/Blaze"
+      }
+    }
+  ]
+}

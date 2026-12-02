@@ -28,11 +28,11 @@
     "id": "tumblr",
     "name": "Tumblr",
     "category": "Inspiration",
-    "status": "Browser only",
+    "status": "Requires API key",
     "homepage": "https://www.tumblr.com",
     "search": false,
     "aggregation": "unified",
-    "note": "API integration pending approved credentials and terms review",
+    "note": "Registered application key required; native adapter pending, external browser available",
     "capabilities": {
       "search": false,
       "pagination": false,
@@ -153,11 +153,11 @@
     "id": "gelbooru",
     "name": "Gelbooru",
     "category": "Illustrations",
-    "status": "Browser only",
+    "status": "Requires account",
     "homepage": "https://gelbooru.com",
     "search": false,
     "aggregation": "unified",
-    "note": "API implementation pending authorized access",
+    "note": "Official DAPI account API key and user ID not configured; native adapter pending",
     "capabilities": {
       "search": false,
       "pagination": false,
@@ -232,7 +232,7 @@
     "homepage": "https://www.deviantart.com",
     "search": false,
     "aggregation": "unified",
-    "note": "OAuth application required; adapter not yet implemented",
+    "note": "Registered public OAuth client and S256 PKCE required; native adapter pending",
     "capabilities": {
       "search": false,
       "pagination": false,
@@ -307,7 +307,7 @@
     "homepage": "https://klipy.com",
     "search": false,
     "aggregation": "unified",
-    "note": "Not integrated: developer key and attribution compliance required",
+    "note": "Not integrated: approved key, original-order delivery, attribution, ads and measurement compliance required",
     "capabilities": {
       "search": false,
       "pagination": false,
@@ -403,14 +403,14 @@
     "id": "lemmy",
     "name": "Lemmy",
     "category": "Community",
-    "status": "Browser only",
-    "homepage": "https://join-lemmy.org",
-    "search": false,
+    "status": "Experimental",
+    "homepage": "https://lemmy.world",
+    "search": true,
     "aggregation": "unified",
-    "note": "Instance selection and moderation policy pending",
+    "note": "lemmy.world API v3 instance; its terms require age 18+; image posts only; unknown rights disable downloads",
     "capabilities": {
-      "search": false,
-      "pagination": false,
+      "search": true,
+      "pagination": true,
       "trending": false,
       "details": false,
       "tags": false,
@@ -419,9 +419,9 @@
       "account_collections": false
     },
     "policy": {
-      "cache_search_thumbnails": false,
-      "store_public_metadata": false,
-      "unified_grid": false
+      "cache_search_thumbnails": true,
+      "store_public_metadata": true,
+      "unified_grid": true
     }
   },
   {
@@ -453,11 +453,11 @@
     "id": "wallpaperabyss",
     "name": "Wallpaper Abyss",
     "category": "Wallpapers",
-    "status": "Browser only",
+    "status": "Requires API key",
     "homepage": "https://wall.alphacoders.com",
     "search": false,
     "aggregation": "unified",
-    "note": "Approved API access not configured",
+    "note": "Alpha Coders v4 account API key required for arbitrary searches; native adapter pending",
     "capabilities": {
       "search": false,
       "pagination": false,
@@ -557,7 +557,7 @@
     "homepage": "https://500px.com",
     "search": false,
     "aggregation": "unified",
-    "note": "No authorized current API configured",
+    "note": "Free public API closed in 2018; no authorized commercial integration configured",
     "capabilities": {
       "search": false,
       "pagination": false,

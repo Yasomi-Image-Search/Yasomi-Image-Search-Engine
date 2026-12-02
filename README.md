@@ -6,7 +6,7 @@ Native Rust library shared by the Slint desktop and Flutter clients. No local se
 
 - Version 1 JSON compatibility contract and strongly typed media, requests and errors.
 - Registry of 30 providers with truthful availability and capability flags.
-- API adapters for Openverse, NASA Image and Video Library, Art Institute of Chicago, Wikimedia Commons, Safebooru, Wallhaven, Internet Archive, the Metropolitan Museum of Art, Yande.re and Konachan.
+- API adapters for Openverse, NASA Image and Video Library, Art Institute of Chicago, Wikimedia Commons, Safebooru, Wallhaven, Internet Archive, the Metropolitan Museum of Art, Yande.re, Konachan and image posts on lemmy.world (18+ instance terms).
 - Progressive provider batches, concurrency limit of four, per-provider request spacing, cancellation, bounded JSON responses, duplicate request rejection and identifier deduplication.
 - Safe-only filtering defaults on; **unknown ratings are excluded**. NASA, Art Institute, Wikimedia, Internet Archive and the Met do not provide safe ratings; explicitly enable unrated content to view their results.
 - SQLite migrations, local favorites, collections, preferences and bounded private-aware history.

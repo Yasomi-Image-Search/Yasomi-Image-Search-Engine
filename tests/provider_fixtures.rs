@@ -28,6 +28,7 @@ async fn live_provider_searches() {
         ("met", "sunflowers"),
         ("yandere", "landscape"),
         ("konachan", "landscape"),
+        ("lemmy", "landscape"),
     ] {
         let r = SearchRequest {
             protocol_version: 1,
@@ -36,7 +37,7 @@ async fn live_provider_searches() {
             page: 1,
             safe_only: matches!(
                 id,
-                "openverse" | "safebooru" | "wallhaven" | "yandere" | "konachan"
+                "openverse" | "safebooru" | "wallhaven" | "yandere" | "konachan" | "lemmy"
             ),
             excluded_tags: vec![],
         };

@@ -2,6 +2,7 @@
 pub mod archive;
 pub mod artic;
 pub mod konachan;
+pub mod lemmy;
 pub mod met;
 mod moebooru;
 pub mod nasa;
@@ -61,9 +62,9 @@ pub fn registry() -> Vec<ProviderInfo> {
             "tumblr",
             "Tumblr",
             "Inspiration",
-            "Browser only",
+            "Requires API key",
             "https://www.tumblr.com",
-            "API integration pending approved credentials and terms review",
+            "Registered application key required; native adapter pending, external browser available",
         ),
         (
             "flickr",
@@ -101,9 +102,9 @@ pub fn registry() -> Vec<ProviderInfo> {
             "gelbooru",
             "Gelbooru",
             "Illustrations",
-            "Browser only",
+            "Requires account",
             "https://gelbooru.com",
-            "API implementation pending authorized access",
+            "Official DAPI account API key and user ID not configured; native adapter pending",
         ),
         (
             "yandere",
@@ -127,7 +128,7 @@ pub fn registry() -> Vec<ProviderInfo> {
             "Illustrations",
             "Requires developer approval",
             "https://www.deviantart.com",
-            "OAuth application required; adapter not yet implemented",
+            "Registered public OAuth client and S256 PKCE required; native adapter pending",
         ),
         (
             "artstation",
@@ -151,7 +152,7 @@ pub fn registry() -> Vec<ProviderInfo> {
             "GIFs",
             "Requires API key",
             "https://klipy.com",
-            "Not integrated: developer key and attribution compliance required",
+            "Not integrated: approved key, original-order delivery, attribution, ads and measurement compliance required",
         ),
         (
             "tenor",
@@ -181,9 +182,9 @@ pub fn registry() -> Vec<ProviderInfo> {
             "lemmy",
             "Lemmy",
             "Community",
-            "Browser only",
-            "https://join-lemmy.org",
-            "Instance selection and moderation policy pending",
+            "Experimental",
+            "https://lemmy.world",
+            "lemmy.world API v3 instance; its terms require age 18+; image posts only; unknown rights disable downloads",
         ),
         (
             "wallhaven",
@@ -197,9 +198,9 @@ pub fn registry() -> Vec<ProviderInfo> {
             "wallpaperabyss",
             "Wallpaper Abyss",
             "Wallpapers",
-            "Browser only",
+            "Requires API key",
             "https://wall.alphacoders.com",
-            "Approved API access not configured",
+            "Alpha Coders v4 account API key required for arbitrary searches; native adapter pending",
         ),
         (
             "unsplash",
@@ -231,7 +232,7 @@ pub fn registry() -> Vec<ProviderInfo> {
             "Photography",
             "Browser only",
             "https://500px.com",
-            "No authorized current API configured",
+            "Free public API closed in 2018; no authorized commercial integration configured",
         ),
         (
             "openverse",
@@ -334,6 +335,7 @@ fn supports_native_search(id: &str) -> bool {
             | "met"
             | "yandere"
             | "konachan"
+            | "lemmy"
     )
 }
 
@@ -351,6 +353,7 @@ fn reviewed_public_storage(id: &str) -> bool {
             | "met"
             | "yandere"
             | "konachan"
+            | "lemmy"
     )
 }
 
@@ -420,6 +423,7 @@ pub async fn search(
         "met" => met::search(client, request, cancel).await,
         "yandere" => yandere::search(client, request, cancel).await,
         "konachan" => konachan::search(client, request, cancel).await,
+        "lemmy" => lemmy::search(client, request, cancel).await,
         _ => Err(EngineError::Unavailable(id.into())),
     }
 }

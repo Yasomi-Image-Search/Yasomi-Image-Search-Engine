@@ -5,28 +5,28 @@ Registry snapshot: 2026-12-02. Credential status does not mean an adapter exists
 | Provider | Status | Native search | Features / restrictions | Last successful live API test |
 | --- | --- | --- | --- | --- |
 | [Pinterest](https://www.pinterest.com) | Requires developer approval | No | Approved OAuth app and separate confidential authentication service required | Not tested |
-| [Tumblr](https://www.tumblr.com) | Browser only | No | API integration pending approved credentials and terms review | Not tested |
+| [Tumblr](https://www.tumblr.com) | Requires API key | No | Registered application key required; native adapter pending, external browser available | Not tested |
 | [Flickr](https://www.flickr.com) | Requires API key | No | API integration pending credentials | Not tested |
 | [Pixiv](https://www.pixiv.net) | Browser only | No | No unapproved private API or session-cookie access | Not tested |
 | [Safebooru](https://safebooru.org) | Experimental | Yes | Public API search; known safe ratings enforced; downloads disabled without reusable license | 2026-12-02 HTTP 200; Rust smoke result in docs/STATUS.md |
 | [Danbooru](https://danbooru.donmai.us) | Requires account | No | Official client guidance requests an identifying Danbooru user ID; no account identity configured, external browser only | Not tested |
-| [Gelbooru](https://gelbooru.com) | Browser only | No | API implementation pending authorized access | Not tested |
+| [Gelbooru](https://gelbooru.com) | Requires account | No | Official DAPI account API key and user ID not configured; native adapter pending | Not tested |
 | [Yande.re](https://yande.re) | Experimental | Yes | Public legacy API search; safe ratings enforced; uploader is not inferred as artist; downloads disabled without license | 2026-12-02 HTTP 200; Rust smoke result in docs/STATUS.md |
 | [Konachan](https://konachan.com) | Experimental | Yes | Public legacy API search; safe ratings enforced; original artist sources preserved; downloads disabled without license | 2026-12-02 HTTP 200; Rust smoke result in docs/STATUS.md |
-| [DeviantArt](https://www.deviantart.com) | Requires developer approval | No | OAuth application required; adapter not yet implemented | Not tested |
+| [DeviantArt](https://www.deviantart.com) | Requires developer approval | No | Registered public OAuth client and S256 PKCE required; native adapter pending | Not tested |
 | [ArtStation](https://www.artstation.com) | Browser only | No | Use external browser; no anti-bot bypass | Not tested |
 | [GIPHY](https://giphy.com) | Requires API key | No | Not integrated: requires approved client-side requests and dedicated grid | Not tested |
-| [KLIPY](https://klipy.com) | Requires API key | No | Not integrated: developer key and attribution compliance required | Not tested |
+| [KLIPY](https://klipy.com) | Requires API key | No | Not integrated: approved key, original-order delivery, attribution, ads and measurement compliance required | Not tested |
 | [Tenor](https://tenor.com) | Browser only | No | API discontinued June 30, 2026; external website only | Not tested |
 | [Imgur](https://imgur.com) | Requires developer approval | No | Approved API application needed; adapter pending | Not tested |
 | [Reddit](https://www.reddit.com) | Requires developer approval | No | Authorized API access required; adapter pending | Not tested |
-| [Lemmy](https://join-lemmy.org) | Browser only | No | Instance selection and moderation policy pending | Not tested |
+| [Lemmy](https://lemmy.world) | Experimental | Yes | lemmy.world API v3 instance; its terms require age 18+; image posts only; unknown rights disable downloads | 2026-12-02 HTTP 200; Rust smoke result in docs/STATUS.md |
 | [Wallhaven](https://wallhaven.cc) | Experimental | Yes | Anonymous SFW/sketchy API search; NSFW requires a key and is not enabled; downloads disabled without license | 2026-12-02 HTTP 200; Rust smoke result in docs/STATUS.md |
-| [Wallpaper Abyss](https://wall.alphacoders.com) | Browser only | No | Approved API access not configured | Not tested |
+| [Wallpaper Abyss](https://wall.alphacoders.com) | Requires API key | No | Alpha Coders v4 account API key required for arbitrary searches; native adapter pending | Not tested |
 | [Unsplash](https://unsplash.com) | Browser only | No | API guidelines prohibit unofficial clients and wallpaper apps; native integration needs explicit permission | Not tested |
 | [Pexels](https://www.pexels.com) | Browser only | No | API rules prohibit image-library and wallpaper app replication; native integration needs explicit permission | Not tested |
 | [Pixabay](https://pixabay.com) | Requires API key | No | API integration pending credentials | Not tested |
-| [500px](https://500px.com) | Browser only | No | No authorized current API configured | Not tested |
+| [500px](https://500px.com) | Browser only | No | Free public API closed in 2018; no authorized commercial integration configured | Not tested |
 | [Openverse](https://openverse.org) | Experimental | Yes | Anonymous API, conservative safe filter; preserve source attribution | 2026-12-02 HTTP 200; Rust smoke result in docs/STATUS.md |
 | [Wikimedia Commons](https://commons.wikimedia.org) | Experimental | Yes | No content rating: hidden in safe-only mode; per-file license required | 2026-12-02 HTTP 200; Rust smoke result in docs/STATUS.md |
 | [Internet Archive](https://archive.org) | Experimental | Yes | Image-item search and preview; unrated content hidden in safe-only mode; original-file downloads not enabled | 2026-12-02 HTTP 200; Rust smoke result in docs/STATUS.md |
@@ -45,8 +45,8 @@ Registry snapshot: 2026-12-02. Credential status does not mean an adapter exists
 - Tenor sunset: https://support.google.com/tenor/answer/10455265
 - Met v1.1 migration: https://metmuseum.github.io/
 
-Current terms and approved credentials for the remaining adapters have not been fully reviewed. They are disabled for native searches. Native providers currently support keyword search and provider pagination; advanced filters, trending, creator profiles and account actions are not advertised as implemented. Unknown content ratings are excluded by default.
+All 30 provider decisions have current official references in the terms document. Disabled native adapters still require implementation and/or authorized credentials. Native providers currently support keyword search and provider pagination; advanced filters, trending, creator profiles and account actions are not advertised as implemented. Unknown content ratings are excluded by default.
 
 GIPHY is disabled: a future adapter must use its required client-side request flow, dedicated section, attribution and caching restrictions. No GIPHY content is mixed into the engine grid or persisted. Equivalent provider restrictions must be enforced before enabling other integrations.
 
-See [provider terms decisions](docs/PROVIDER_TERMS.md) for all implemented adapter references and the Pexels/Unsplash restrictions. Pinterest's optional read-only account API is separate from public image search; see [authentication setup](docs/PINTEREST.md). Registry capability flags identify implemented operations, while provider status identifies configuration/access requirements.
+See [provider terms decisions](docs/PROVIDER_TERMS.md) for all 30 official references and access restrictions. Pinterest's optional read-only account API is separate from public image search; see [authentication setup](docs/PINTEREST.md). Registry capability flags identify implemented operations, while provider status identifies configuration/access requirements.
