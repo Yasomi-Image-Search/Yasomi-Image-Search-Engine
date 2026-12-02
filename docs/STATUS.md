@@ -10,8 +10,8 @@ On 2026-12-01, direct public `moon` requests to Openverse, NASA, Art Institute a
 
 - Remaining 22 native provider adapters or documented access/terms restrictions.
 - Pinterest approved credentials, live confidential-service deployment, write-scope escalation and account write actions. Read-only service/client APIs and mocked refresh verification are implemented.
-- Perceptual hashing and cross-provider duplicate-source grouping.
-- Cache expiration/eviction and a persistent download queue with resume/retry/history.
+- Client integration/QA for the engine's exact duplicate-source groups, optional permitted thumbnail fingerprints and balanced/local relevance ordering.
+- Client integration/QA for shared cache configuration, expiry and eviction. Download queues/history currently belong to clients; crash-safe resume is still pending.
 - Comprehensive provider filter capabilities and search autocomplete.
 - GIF/WebP animation decoding budgets and playback controls in clients.
 - Signed update metadata consumption, complete backup/restore and collection cover media.
@@ -37,3 +37,10 @@ Safebooru recognizes only documented safe/general ratings as safe. Wallhaven use
 Initial Linux CI compiled and passed deterministic tests but failed the bundled SQLite vulnerability audit. The engine now uses patched rusqlite 0.43 / libsqlite3-sys 0.40, and local RustSec audit reports zero vulnerabilities plus three upstream maintenance warnings. Patched Windows and Linux CI both passed at `484d21d` in run [46724202812](https://github.com/Yasomi-Image-Search/Yasomi-Image-Search-Engine/actions/runs/46724202812). The later eight-provider changes need their own CI run; client/platform execution remains separately tracked.
 
 Pexels and Unsplash remain external-browser providers because their current official API guidelines prohibit replicating image-library/unofficial-client or wallpaper-app experiences. A generic API key does not establish permission for Yasomi's use case. Explicit provider permission is required before enabling a native adapter.
+
+## 2026-12-02 library checkpoint
+
+- Eight-provider revision `3cc01b7` passed Windows and Linux CI plus secret scanning in [run 46726440063](https://github.com/Yasomi-Image-Search/Yasomi-Image-Search-Engine/actions/runs/46726440063).
+- Added source-preserving exact/perceptual grouping, local/balanced ordering and bounded expiring public-thumbnail caching. Existing JSON search contract is unchanged.
+- `cargo test --workspace --all-features --locked`: 49 unit tests + 1 recorded-response integration test passed; live API test remains opt-in. Strict Clippy passed.
+- These new library APIs still require client integration and native workflow verification. No client feature claim is inferred from a library test.
