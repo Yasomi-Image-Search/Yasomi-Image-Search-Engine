@@ -11,7 +11,7 @@ pub const MAX_JSON_BYTES: usize = 8 * 1024 * 1024;
 pub fn public_ip(ip: IpAddr) -> bool {
     match ip {
         IpAddr::V4(v) => {
-            let [a, b, _, _] = v.octets();
+            let [a, b, c, _] = v.octets();
             !v.is_private()
                 && !v.is_loopback()
                 && !v.is_link_local()
@@ -24,12 +24,14 @@ pub fn public_ip(ip: IpAddr) -> bool {
                 && !(a == 100 && (64..=127).contains(&b))
                 && !(a == 198 && (18..=19).contains(&b))
                 && !(a == 192 && b == 0)
+                && !(a == 192 && b == 88 && c == 99)
         }
         IpAddr::V6(v) => {
             let s = v.segments();
             (s[0] & 0xe000) == 0x2000
                 && s[0] != 0x2002
                 && !(s[0] == 0x2001 && (s[1] < 0x0200 || s[1] == 0x0db8))
+                && !(s[0] == 0x3fff && s[1] < 0x1000)
         }
     }
 }
@@ -280,10 +282,14 @@ mod tests {
             "100.64.0.1",
             "198.18.1.1",
             "192.0.2.1",
+            "192.88.99.2",
+            "192.88.99.255",
             "2001:db8::1",
             "::ffff:127.0.0.1",
             "2002:7f00:1::",
             "fc00::1",
+            "3fff::1",
+            "3fff:fff:ffff:ffff:ffff:ffff:ffff:ffff",
         ] {
             assert!(!public_ip(raw.parse().unwrap()), "{raw}");
         }

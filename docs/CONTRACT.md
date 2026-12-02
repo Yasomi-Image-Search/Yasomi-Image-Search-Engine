@@ -2,7 +2,7 @@
 
 Engine 0.1.0 uses protocol version **1**. Clients must send `protocol_version: 1`; unknown protocol versions and unknown request fields fail validation. A breaking JSON change requires a new protocol version. Keep optional unknown media information null rather than guessing values.
 
-`api::providers_json()` returns a JSON array with `id`, `name`, `category`, `status`, `homepage`, `search`, `aggregation` and `note`. Only `search: true` providers have native search adapters. Credential labels do not imply an implemented adapter.
+`api::providers_json()` returns a JSON array with `id`, `name`, `category`, `status`, `homepage`, `search`, `aggregation`, `note`, `capabilities` and `policy`. Capability flags identify implemented operations. Policy independently specifies `cache_search_thumbnails`, `store_public_metadata` and `unified_grid`; enabling a future adapter must not implicitly grant these permissions. Only `search: true` providers have native search adapters. Credential labels do not imply an implemented adapter.
 
 `api::search_json(request)` asynchronously accepts:
 
