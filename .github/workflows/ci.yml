@@ -20,6 +20,9 @@ jobs:
       - run: cargo fmt --all --check
       - run: cargo clippy --workspace --all-targets --all-features --locked -- -D warnings
       - run: cargo test --workspace --all-features --locked
+      - name: Real Windows credential refresh and disconnect regression
+        if: runner.os == 'Windows'
+        run: cargo test --all-features --locked credential_refresh_cannot_restore_removed_or_replace_newer_session -- --ignored
       - run: cargo build --release --all-features --locked
       - name: Dependency audit
         run: cargo install cargo-audit --version 0.23.0 --locked && cargo audit

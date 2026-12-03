@@ -270,6 +270,16 @@ impl PinterestClient {
     }
     #[cfg(any(target_os = "windows", target_os = "linux", target_os = "macos"))]
     pub async fn load(account: &str, cancel: &CancellationToken) -> Result<Self, EngineError> {
+        // Bounded stripes serialize refresh-token rotation for the same account.
+        static LOADS: std::sync::OnceLock<[tokio::sync::Mutex<()>; 32]> =
+            std::sync::OnceLock::new();
+        let locks = LOADS.get_or_init(|| std::array::from_fn(|_| tokio::sync::Mutex::new(())));
+        let index = usize::from(Sha256::digest(account.as_bytes())[0]) % locks.len();
+        let _refresh_guard = tokio::select! {
+            biased;
+            _ = cancel.cancelled() => return Err(EngineError::Cancelled),
+            guard = locks[index].lock() => guard,
+        };
         let id = account.to_owned();
         let lookup = id.clone();
         let stored =
@@ -282,9 +292,21 @@ impl PinterestClient {
             saved.tokens = refresh_tokens(&saved.service, saved.tokens, cancel).await?;
             saved.expires_at = now().saturating_add(saved.tokens.expires_in);
             let encoded = serde_json::to_string(&saved)?;
-            tokio::task::spawn_blocking(move || CredentialVault::set("pinterest", &id, &encoded))
-                .await
-                .map_err(|_| EngineError::Invalid("credential worker stopped".into()))??;
+            let cancellation = cancel.clone();
+            tokio::task::spawn_blocking(move || {
+                CredentialVault::replace_if_current(
+                    "pinterest",
+                    &id,
+                    &stored,
+                    &encoded,
+                    &cancellation,
+                )
+            })
+            .await
+            .map_err(|_| EngineError::Invalid("credential worker stopped".into()))??;
+        }
+        if cancel.is_cancelled() {
+            return Err(EngineError::Cancelled);
         }
         Self::new(saved.tokens)
     }
@@ -299,6 +321,16 @@ pub fn validate_id(id: &str) -> Result<(), EngineError> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[cfg(any(target_os = "windows", target_os = "linux", target_os = "macos"))]
+    #[tokio::test]
+    async fn cancelled_session_load_does_not_read_credentials() {
+        let cancel = CancellationToken::new();
+        cancel.cancel();
+        assert!(matches!(
+            PinterestClient::load("invalid/account", &cancel).await,
+            Err(EngineError::Cancelled)
+        ));
+    }
     #[test]
     fn account_namespaces_are_isolated() {
         assert_ne!(account_namespace("alice"), account_namespace("bob"));

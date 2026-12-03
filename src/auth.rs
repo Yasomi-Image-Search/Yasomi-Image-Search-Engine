@@ -85,6 +85,12 @@ impl OAuthTransaction {
 pub struct CredentialVault;
 #[cfg(any(target_os = "windows", target_os = "linux", target_os = "macos"))]
 impl CredentialVault {
+    fn lock() -> Result<std::sync::MutexGuard<'static, ()>, EngineError> {
+        static LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
+        LOCK.lock()
+            .map_err(|_| EngineError::Invalid("credential storage unavailable".into()))
+    }
+
     fn entry(provider: &str, account: &str) -> Result<keyring::Entry, EngineError> {
         if [provider, account].iter().any(|s| {
             s.is_empty()
@@ -99,24 +105,126 @@ impl CredentialVault {
             .map_err(|_| EngineError::Invalid("secure credential storage unavailable".into()))
     }
     pub fn set(provider: &str, account: &str, secret: &str) -> Result<(), EngineError> {
+        let _guard = Self::lock()?;
+        if secret.is_empty() || secret.len() > 131_072 {
+            return Err(EngineError::Invalid("invalid credential size".into()));
+        }
         Self::entry(provider, account)?
             .set_password(secret)
             .map_err(|_| EngineError::Invalid("credential write failed".into()))
     }
     pub fn get(provider: &str, account: &str) -> Result<String, EngineError> {
+        let _guard = Self::lock()?;
         Self::entry(provider, account)?
             .get_password()
             .map_err(|_| EngineError::Invalid("credential unavailable".into()))
     }
     pub fn remove(provider: &str, account: &str) -> Result<(), EngineError> {
+        let _guard = Self::lock()?;
         Self::entry(provider, account)?
             .delete_credential()
             .map_err(|_| EngineError::Invalid("credential removal failed".into()))
+    }
+
+    /// A late refresh must not restore a disconnected or replaced session.
+    /// All calls run on credential workers; the lock never spans network requests.
+    pub fn replace_if_current(
+        provider: &str,
+        account: &str,
+        expected: &str,
+        secret: &str,
+        cancel: &crate::CancellationToken,
+    ) -> Result<(), EngineError> {
+        let _guard = Self::lock()?;
+        if cancel.is_cancelled() {
+            return Err(EngineError::Cancelled);
+        }
+        if secret.is_empty() || secret.len() > 131_072 {
+            return Err(EngineError::Invalid("invalid credential size".into()));
+        }
+        let entry = Self::entry(provider, account)?;
+        let current = entry
+            .get_password()
+            .map_err(|_| EngineError::Invalid("account disconnected or unavailable".into()))?;
+        if current != expected {
+            return Err(EngineError::Invalid("account session changed".into()));
+        }
+        entry
+            .set_password(secret)
+            .map_err(|_| EngineError::Invalid("credential write failed".into()))
     }
 }
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[cfg(target_os = "windows")]
+    #[test]
+    #[ignore = "opt-in real Windows Credential Manager round trip with temporary test secrets"]
+    fn credential_refresh_cannot_restore_removed_or_replace_newer_session() {
+        let account = format!("test-{:032x}", rand::random::<u128>());
+        struct Cleanup(String);
+        impl Drop for Cleanup {
+            fn drop(&mut self) {
+                let _ = CredentialVault::remove("vault-test", &self.0);
+            }
+        }
+        let _cleanup = Cleanup(account.clone());
+        let cancel = crate::CancellationToken::new();
+        CredentialVault::set("vault-test", &account, "old-test-session").unwrap();
+        let results = std::thread::scope(|scope| {
+            let first = scope.spawn(|| {
+                CredentialVault::replace_if_current(
+                    "vault-test",
+                    &account,
+                    "old-test-session",
+                    "first-test-session",
+                    &cancel,
+                )
+            });
+            let second = scope.spawn(|| {
+                CredentialVault::replace_if_current(
+                    "vault-test",
+                    &account,
+                    "old-test-session",
+                    "second-test-session",
+                    &cancel,
+                )
+            });
+            [
+                first.join().unwrap().is_ok(),
+                second.join().unwrap().is_ok(),
+            ]
+        });
+        assert_eq!(results.into_iter().filter(|ok| *ok).count(), 1);
+        let current = CredentialVault::get("vault-test", &account).unwrap();
+        cancel.cancel();
+        assert!(matches!(
+            CredentialVault::replace_if_current(
+                "vault-test",
+                &account,
+                &current,
+                "cancelled-test-session",
+                &cancel
+            ),
+            Err(EngineError::Cancelled)
+        ));
+        assert_eq!(
+            CredentialVault::get("vault-test", &account).unwrap(),
+            current
+        );
+        CredentialVault::remove("vault-test", &account).unwrap();
+        assert!(
+            CredentialVault::replace_if_current(
+                "vault-test",
+                &account,
+                &current,
+                "late-test-session",
+                &crate::CancellationToken::new()
+            )
+            .is_err()
+        );
+        assert!(CredentialVault::get("vault-test", &account).is_err());
+    }
     #[test]
     fn validates_state_and_redirect() {
         let (t, u) =
