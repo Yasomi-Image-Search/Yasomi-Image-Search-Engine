@@ -139,15 +139,11 @@ impl MetadataFilters {
             return false;
         }
         let author = self.author_contains.trim();
-        if !author.is_empty()
-            && !media
+        author.is_empty()
+            || media
                 .author
                 .as_deref()
                 .is_some_and(|known| known.to_lowercase().contains(&author.to_lowercase()))
-        {
-            return false;
-        }
-        true
     }
 
     /// Keep a matching source as representative without discarding other sources.
