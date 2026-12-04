@@ -10,6 +10,7 @@ pub enum Ordering {
     ProviderOrder,
     LocalRelevance,
     Balanced,
+    NewestReportedDate,
 }
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
 pub struct Fingerprint {
@@ -279,6 +280,19 @@ pub fn order(
         });
         return Ok(());
     }
+    if mode == Ordering::NewestReportedDate {
+        groups.sort_by_cached_key(|group| {
+            std::cmp::Reverse(
+                group
+                    .representative
+                    .published_at
+                    .as_deref()
+                    .and_then(crate::filters::calendar_date)
+                    .map(str::to_owned),
+            )
+        });
+        return Ok(());
+    }
     groups.sort_by_key(|g| std::cmp::Reverse(score(&g.representative, query)));
     if mode == Ordering::LocalRelevance {
         return Ok(());
@@ -313,6 +327,25 @@ pub fn order(
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn newest_reported_date_orders_known_days_stably_before_unknown_dates() {
+        let mut old = media("openverse", "old", "https://example.org/old.jpg");
+        old.published_at = Some("2025-01-01T10:00:00Z".into());
+        let mut new = media("openverse", "new", "https://example.org/new.jpg");
+        new.published_at = Some("2026-01-01T10:00:00Z".into());
+        let unknown = media("openverse", "unknown", "https://example.org/unknown.jpg");
+        let mut invalid = media("openverse", "invalid", "https://example.org/invalid.jpg");
+        invalid.published_at = Some("2026-02-30".into());
+        let mut groups = group(vec![unknown, old, new, invalid], &HashMap::new(), false).unwrap();
+        order(&mut groups, "", Ordering::NewestReportedDate, &[]).unwrap();
+        assert_eq!(
+            groups
+                .iter()
+                .map(|g| g.representative.id.as_str())
+                .collect::<Vec<_>>(),
+            ["new", "old", "unknown", "invalid"]
+        );
+    }
     fn media(provider: &str, id: &str, url: &str) -> Media {
         let mut m = Media::empty(
             provider,

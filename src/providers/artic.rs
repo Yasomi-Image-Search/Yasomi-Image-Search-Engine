@@ -28,10 +28,13 @@ pub fn parse(v: &Value) -> Result<Vec<Media>, EngineError> {
                 "https://www.artic.edu/iiif/2/{image}/full/1686,/0/default.jpg"
             ));
             m.license = Some("CC0-1.0".into());
+            m.format = Some("jpg".into());
             m.attribution =
                 Some("Art Institute of Chicago; artist attribution on source page".into());
             m.download_allowed = true;
-            m.published_at = text(row, "date_display");
+            if let Some(date) = text(row, "date_display") {
+                m.metadata.insert("artwork_date".into(), date.into());
+            }
             Some(m)
         })
         .collect())
@@ -63,9 +66,12 @@ mod tests {
     use super::*;
     #[test]
     fn excludes_copyrighted() {
-        let v = serde_json::json!({"data":[{"id":1,"is_public_domain":false,"image_id":"ab"},{"id":2,"is_public_domain":true,"image_id":"abcd-12"}]});
+        let v = serde_json::json!({"data":[{"id":1,"is_public_domain":false,"image_id":"ab"},{"id":2,"is_public_domain":true,"image_id":"abcd-12","date_display":"1884-86"}]});
         let m = parse(&v).unwrap();
         assert_eq!(m.len(), 1);
         assert_eq!(m[0].id, "2");
+        assert_eq!(m[0].metadata["artwork_date"], "1884-86");
+        assert!(m[0].published_at.is_none());
+        assert_eq!(m[0].format.as_deref(), Some("jpg"));
     }
 }

@@ -71,6 +71,8 @@ struct Presentation {
     evidence: std::collections::HashMap<String, crate::results::Evidence>,
     #[serde(default)]
     visual_matching: bool,
+    #[serde(default)]
+    filters: crate::filters::MetadataFilters,
 }
 /// Local post-processing; callers should execute this CPU work on a worker thread.
 pub fn present_results_json(request: String) -> Result<String, String> {
@@ -84,6 +86,7 @@ pub fn present_results_json(request: String) -> Result<String, String> {
     }
     let mut groups = crate::results::group(r.results, &r.evidence, r.visual_matching)
         .map_err(|e| e.to_string())?;
+    r.filters.apply(&mut groups).map_err(|e| e.to_string())?;
     crate::results::order(&mut groups, &r.query, r.ordering, &r.provider_order)
         .map_err(|e| e.to_string())?;
     serde_json::to_string(&groups).map_err(|e| e.to_string())
@@ -129,7 +132,9 @@ mod tests {
         b.id = "b".into();
         b.source_url = "https://example.org/source-b".into();
         b.author = Some("Original creator".into());
-        let request = serde_json::json!({"results":[a,b],"query":"moon","ordering":"balanced","provider_order":["openverse","wikimedia"]});
+        b.width = Some(1920);
+        b.height = Some(1080);
+        let mut request = serde_json::json!({"results":[a,b],"query":"moon","ordering":"balanced","provider_order":["openverse","wikimedia"]});
         let groups: Vec<crate::results::ResultGroup> =
             serde_json::from_str(&present_results_json(request.to_string()).unwrap()).unwrap();
         assert_eq!(groups.len(), 1);
@@ -138,6 +143,14 @@ mod tests {
             groups[0].sources[1].author.as_deref(),
             Some("Original creator")
         );
+        request["filters"] = serde_json::json!({"min_width":1000,"orientation":"landscape"});
+        let filtered: Vec<crate::results::ResultGroup> =
+            serde_json::from_str(&present_results_json(request.to_string()).unwrap()).unwrap();
+        assert_eq!(filtered.len(), 1);
+        assert_eq!(filtered[0].sources.len(), 2);
+        assert_eq!(filtered[0].representative.id, "b");
+        request["filters"] = serde_json::json!({"min_aspect":2,"max_aspect":1});
+        assert!(present_results_json(request.to_string()).is_err());
     }
     #[tokio::test]
     async fn private_and_restricted_media_cannot_reach_the_public_cache() {

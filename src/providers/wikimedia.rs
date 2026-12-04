@@ -21,6 +21,8 @@ pub fn parse(v: &Value) -> Result<Vec<Media>, EngineError> {
             m.width = number(ii, "width");
             m.height = number(ii, "height");
             m.file_size = ii["size"].as_u64();
+            m.format = text(ii, "mime");
+            m.published_at = text(ii, "timestamp");
             m.license = text(&ii["extmetadata"]["LicenseShortName"], "value");
             m.author = text(&ii["extmetadata"]["Artist"], "value");
             // Metadata can contain markup: clients display as plain text, never execute it.
@@ -46,7 +48,7 @@ pub async fn search(
         .append_pair("gsrlimit", "24")
         .append_pair("gsroffset", &((r.page - 1) * 24).to_string())
         .append_pair("prop", "imageinfo")
-        .append_pair("iiprop", "url|size|extmetadata")
+        .append_pair("iiprop", "url|size|mime|timestamp|extmetadata")
         .append_pair("iiurlwidth", "400");
     let v = network::json(client, u, c).await?;
     let next = v.get("continue").is_some().then_some(r.page + 1);
@@ -55,6 +57,16 @@ pub async fn search(
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn reported_mime_and_upload_version_timestamp_are_preserved() {
+        let response = serde_json::json!({"query":{"pages":{"1":{"pageid":1,"title":"Example","imageinfo":[{"descriptionurl":"https://example.org/a","mime":"image/png","timestamp":"2026-12-01T10:00:00Z"}]}}}});
+        let media = parse(&response).unwrap();
+        assert_eq!(media[0].format.as_deref(), Some("image/png"));
+        assert_eq!(
+            media[0].published_at.as_deref(),
+            Some("2026-12-01T10:00:00Z")
+        );
+    }
     #[test]
     fn handles_no_matches() {
         assert!(

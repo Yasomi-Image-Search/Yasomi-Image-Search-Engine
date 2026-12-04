@@ -23,7 +23,9 @@ pub fn parse_object(v: &Value) -> Result<Option<Media>, EngineError> {
     m.original_url = media_url(v, "primaryImage");
     m.author = text(v, "artistDisplayName");
     m.author_url = media_url(v, "artistWikidata_URL");
-    m.published_at = text(v, "objectDate");
+    if let Some(date) = text(v, "objectDate") {
+        m.metadata.insert("artwork_date".into(), date.into());
+    }
     m.license = Some("CC0-1.0".into());
     m.attribution = text(v, "creditLine");
     m.download_allowed = m.original_url.is_some();
@@ -107,10 +109,12 @@ mod tests {
     }
     #[test]
     fn public_domain_stays_unrated() {
-        let v = serde_json::json!({"objectID":1,"isPublicDomain":true,"primaryImageSmall":"https://images.metmuseum.org/a.jpg","primaryImage":"https://images.metmuseum.org/b.jpg"});
+        let v = serde_json::json!({"objectID":1,"isPublicDomain":true,"primaryImageSmall":"https://images.metmuseum.org/a.jpg","primaryImage":"https://images.metmuseum.org/b.jpg","objectDate":"1888"});
         let m = parse_object(&v).unwrap().unwrap();
         assert_eq!(m.rating, ContentRating::Unknown);
         assert_eq!(m.license.as_deref(), Some("CC0-1.0"));
         assert!(m.download_allowed);
+        assert!(m.published_at.is_none());
+        assert_eq!(m.metadata["artwork_date"], "1888");
     }
 }

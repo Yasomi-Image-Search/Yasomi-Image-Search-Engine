@@ -66,3 +66,9 @@ The opt-in native smoke test passed against all eleven adapters in 6.90 seconds 
 ## Credential lifecycle follow-up, 2026-12-03
 
 Lemmy revision `d756193` passed Windows/Linux/secret-scan CI in run 46967158939, and reserved-address hardening `2932eaf` passed run 46968011891. A later account lifecycle review found and fixed late-refresh credential resurrection and concurrent refresh-token rotation within one process. `cargo test --workspace --all-features --locked` passed 60 unit tests plus one fixture test, with live API and actual OS-vault tests opt-in. Strict Clippy passed. The opt-in real Windows Credential Manager test passed (temporary test secrets cleaned up); Windows CI now explicitly runs it. Client lifecycle coordination and independent process coordination remain separate concerns; see [SECURITY.md](SECURITY.md).
+
+## Metadata filters checkpoint, 2026-12-04
+
+Local normalized metadata filters and newest-reported-calendar-date ordering are implemented in the library. They preserve all duplicate sources, reject missing constrained metadata, validate calendar dates and keep creation dates separate from publication dates. See [FILTERS.md](FILTERS.md). Client control wiring and graphical workflow verification remain separate work; a library test does not establish a working UI filter.
+
+The final local regression run passed 67 unit tests plus one recorded-response integration test; strict Clippy and formatting passed. The actual Windows vault regression remains separately opt-in. Native live searches passed against all eleven adapters in 12.42 seconds after requesting Wikimedia MIME/upload metadata and correcting provider field normalization. This is measured test duration, not a benchmark. No new key-backed adapters or authorized-account claims are inferred.

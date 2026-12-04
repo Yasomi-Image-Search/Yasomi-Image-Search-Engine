@@ -16,4 +16,6 @@ Native clients should reuse `Engine` and consume `search_progressive` to render 
 
 Pagination is provider independent: request the returned page for that provider only. A filtered page can be empty while still offering a next page. Do not equate an empty filtered page with exhaustion. Metadata can include markup and must always be rendered as inert text.
 
+Optional metadata filters in the presentation API operate on already-fetched groups, preserve all source attribution and reject unknown constrained values. They do not alter protocol-v1 search requests or claim provider-side filters. See [FILTERS.md](FILTERS.md) for exact fields and bounds.
+
 Do not persist GIPHY media or mix its results into a unified grid. Its native integration is disabled. Credentials never cross the JSON result contract. Native secure-vault calls must run on background workers.

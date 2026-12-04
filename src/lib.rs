@@ -6,6 +6,7 @@ pub mod auth;
 pub mod auth_service;
 pub mod cache;
 pub mod download;
+pub mod filters;
 pub mod model;
 pub mod network;
 pub mod providers;

@@ -20,6 +20,8 @@ pub fn parse(v: &Value) -> Result<Vec<Media>, EngineError> {
             m.original_url = media_url(row, "url");
             m.width = number(row, "width");
             m.height = number(row, "height");
+            m.format = text(row, "filetype");
+            m.file_size = row["filesize"].as_u64();
             m.license = text(row, "license");
             if let Some(u) = media_url(row, "license_url") {
                 m.metadata.insert("license_url".into(), u.into());
@@ -65,6 +67,14 @@ pub async fn search(
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn reported_format_and_size_are_preserved_without_guessing_from_url() {
+        let response = serde_json::json!({"results":[{"id":"a","foreign_landing_url":"https://example.org/a","filetype":"jpg","filesize":1234},{"id":"b","foreign_landing_url":"https://example.org/b","url":"https://example.org/looks-like.png"}]});
+        let media = parse(&response).unwrap();
+        assert_eq!(media[0].format.as_deref(), Some("jpg"));
+        assert_eq!(media[0].file_size, Some(1234));
+        assert!(media[1].format.is_none());
+    }
     #[test]
     fn missing_rating_stays_unknown() {
         let v = serde_json::json!({"results":[{"id":"a","title":"Flower","foreign_landing_url":"https://example.org/a","url":"https://example.org/a.jpg","license":"cc0"}]});
