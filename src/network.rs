@@ -23,11 +23,17 @@ pub fn public_ip(ip: IpAddr) -> bool {
                 && a < 224
                 && !(a == 100 && (64..=127).contains(&b))
                 && !(a == 198 && (18..=19).contains(&b))
-                && !(a == 192 && b == 0)
+                && !(a == 192 && b == 0 && c == 0)
                 && !(a == 192 && b == 88 && c == 99)
         }
         IpAddr::V6(v) => {
             let s = v.segments();
+            // RFC 6052's well-known NAT64 prefix embeds an IPv4 destination.
+            if s[..6] == [0x64, 0xff9b, 0, 0, 0, 0] {
+                let bytes = v.octets();
+                let target = std::net::Ipv4Addr::new(bytes[12], bytes[13], bytes[14], bytes[15]);
+                return public_ip(IpAddr::V4(target));
+            }
             (s[0] & 0xe000) == 0x2000
                 && s[0] != 0x2002
                 && !(s[0] == 0x2001 && (s[1] < 0x0200 || s[1] == 0x0db8))
@@ -282,6 +288,7 @@ mod tests {
             "100.64.0.1",
             "198.18.1.1",
             "192.0.2.1",
+            "192.0.0.1",
             "192.88.99.2",
             "192.88.99.255",
             "2001:db8::1",
@@ -293,8 +300,34 @@ mod tests {
         ] {
             assert!(!public_ip(raw.parse().unwrap()), "{raw}");
         }
-        for raw in ["8.8.8.8", "2606:4700:4700::1111"] {
+        for raw in ["8.8.8.8", "192.0.43.8", "2606:4700:4700::1111"] {
             assert!(public_ip(raw.parse().unwrap()), "{raw}");
+        }
+    }
+
+    #[test]
+    fn well_known_nat64_allows_only_public_embedded_ipv4_destinations() {
+        for raw in ["64:ff9b::808:808", "64:ff9b::c000:2b08"] {
+            assert!(public_ip(raw.parse().unwrap()), "{raw}");
+            assert!(public_https(&format!("https://[{raw}]/image.jpg")).is_ok());
+        }
+        for raw in [
+            "64:ff9b::",
+            "64:ff9b::7f00:1",
+            "64:ff9b::a00:1",
+            "64:ff9b::ac10:1",
+            "64:ff9b::c0a8:1",
+            "64:ff9b::a9fe:a9fe",
+            "64:ff9b::6440:1",
+            "64:ff9b::c612:1",
+            "64:ff9b::c000:1",
+            "64:ff9b::c000:201",
+            "64:ff9b::e000:1",
+            "64:ff9b::f000:1",
+            "64:ff9b:1::808:808",
+        ] {
+            assert!(!public_ip(raw.parse().unwrap()), "{raw}");
+            assert!(public_https(&format!("https://[{raw}]/image.jpg")).is_err());
         }
     }
 }

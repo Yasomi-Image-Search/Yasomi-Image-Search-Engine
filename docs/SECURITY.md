@@ -21,6 +21,10 @@ Downloads require both a supported provider policy and a recognized reusable lic
 
 Public-address checks deliberately reject private, documentation, transition and reserved ranges rather than treating every non-private address as globally routable. The 2026-12-02 review added the newer IPv6 documentation prefix `3fff::/20` and deprecated IPv4 relay range `192.88.99.0/24`, with regression coverage. Review the [IANA IPv6](https://www.iana.org/assignments/iana-ipv6-special-registry/) and [IPv4 special-purpose registries](https://www.iana.org/assignments/iana-ipv4-special-registry/) when updating this policy; some special anycast ranges are conservatively excluded too.
 
+The well-known NAT64 prefix `64:ff9b::/96` is an explicit exception: [RFC 6052](https://www.rfc-editor.org/rfc/rfc6052.html#section-3.1) permits it for globally reachable embedded IPv4 destinations. The address gate applies the complete IPv4 policy to that embedded destination, so translated loopback, private, link-local, shared, documentation and reserved targets remain blocked. Network-specific/local-use translation prefixes remain rejected. The IPv4 special-purpose `192.0.0.0/24` exclusion does not reject the unrelated remainder of `192.0.0.0/16`.
+
+This changes address classification for carrier DNS64/NAT64 compatibility; it does not provision a translator, change TLS/proxy/redirect rules or prove end-to-end operation on a physical IPv6-only carrier. Hosted regression cases exercise public and prohibited translated targets through both address and HTTPS URL validation.
+
 ## Credential lifecycle review, 2026-12-03
 
 A late refresh previously could restore an OS-vault entry after disconnect. Native session loads now serialize refresh-token rotation through bounded asynchronous lock stripes, and refresh persistence compares the original session under the same process-local credential lock used by removal. A removed, replaced or cancelled session cannot be refreshed back into storage by that operation. Credential I/O stays on workers; no credential lock spans network access.
