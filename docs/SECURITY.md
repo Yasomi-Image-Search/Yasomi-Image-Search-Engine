@@ -1,5 +1,9 @@
 # Threat model and security assumptions
 
+## JSON dependency update, 2026-12-07
+
+The minimum `serde_json` version is 1.0.157, addressing [RUSTSEC-2026-0649](https://rustsec.org/advisories/RUSTSEC-2026-0649.html) and [RUSTSEC-2026-0650](https://rustsec.org/advisories/RUSTSEC-2026-0650.html). The lockfile was resolved on a hosted GitHub Actions runner in run 47865558530; only that package's version and registry checksum changed. Full hosted platform and audit checks must pass for the resulting commit before distribution. Older functional checkpoints are not evidence that these newer advisories passed.
+
 Provider APIs, metadata, media URLs, downloaded bytes and deep links are untrusted. Attackers can supply malformed JSON, enormous payloads, private-address URLs, HTML disguised as images, traversal names and forged OAuth callbacks.
 
 Controls implemented include bounded JSON and download sizes, TLS-only requests, no automatic HTTP redirects, URL/userinfo/local-host rejection, public DNS address validation and address pinning for downloads, filename/device checks, create-new files, supported raster signatures, cancellation cleanup, SQL parameters, unknown-rating exclusion, single-use OAuth transactions with random state/expiry/exact redirect matching, and desktop OS credential storage.
