@@ -74,6 +74,12 @@ struct Presentation {
     #[serde(default)]
     filters: crate::filters::MetadataFilters,
 }
+#[derive(serde::Serialize)]
+struct PresentedGroup<'a> {
+    #[serde(flatten)]
+    group: &'a crate::results::ResultGroup,
+    matching_source_keys: Vec<String>,
+}
 /// Local post-processing; callers should execute this CPU work on a worker thread.
 pub fn present_results_json(request: String) -> Result<String, String> {
     if request.len() > 8 * 1024 * 1024 {
@@ -89,7 +95,19 @@ pub fn present_results_json(request: String) -> Result<String, String> {
     r.filters.apply(&mut groups).map_err(|e| e.to_string())?;
     crate::results::order(&mut groups, &r.query, r.ordering, &r.provider_order)
         .map_err(|e| e.to_string())?;
-    serde_json::to_string(&groups).map_err(|e| e.to_string())
+    let presented: Vec<_> = groups
+        .iter()
+        .map(|group| PresentedGroup {
+            group,
+            matching_source_keys: group
+                .sources
+                .iter()
+                .filter(|source| r.filters.matches(source))
+                .map(crate::results::media_key)
+                .collect(),
+        })
+        .collect();
+    serde_json::to_string(&presented).map_err(|e| e.to_string())
 }
 pub fn providers_json() -> String {
     serde_json::to_string(&providers::registry()).expect("serializable static provider registry")
@@ -139,6 +157,12 @@ mod tests {
             serde_json::from_str(&present_results_json(request.to_string()).unwrap()).unwrap();
         assert_eq!(groups.len(), 1);
         assert_eq!(groups[0].sources.len(), 2);
+        let unfiltered: serde_json::Value =
+            serde_json::from_str(&present_results_json(request.to_string()).unwrap()).unwrap();
+        assert_eq!(
+            unfiltered[0]["matching_source_keys"],
+            serde_json::json!(["openverse:a", "wikimedia:b"])
+        );
         assert_eq!(
             groups[0].sources[1].author.as_deref(),
             Some("Original creator")
@@ -149,6 +173,13 @@ mod tests {
         assert_eq!(filtered.len(), 1);
         assert_eq!(filtered[0].sources.len(), 2);
         assert_eq!(filtered[0].representative.id, "b");
+        let filtered_json: serde_json::Value =
+            serde_json::from_str(&present_results_json(request.to_string()).unwrap()).unwrap();
+        assert_eq!(
+            filtered_json[0]["matching_source_keys"],
+            serde_json::json!(["wikimedia:b"])
+        );
+        assert_eq!(filtered_json[0]["sources"].as_array().unwrap().len(), 2);
         request["filters"] = serde_json::json!({"min_aspect":2,"max_aspect":1});
         assert!(present_results_json(request.to_string()).is_err());
     }

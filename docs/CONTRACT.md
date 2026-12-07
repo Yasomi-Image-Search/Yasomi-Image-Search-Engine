@@ -18,4 +18,6 @@ Pagination is provider independent: request the returned page for that provider 
 
 Optional metadata filters in the presentation API operate on already-fetched groups, preserve all source attribution and reject unknown constrained values. They do not alter protocol-v1 search requests or claim provider-side filters. See [FILTERS.md](FILTERS.md) for exact fields and bounds.
 
+JSON presentation groups include additive `matching_source_keys` (`provider:id` strings) for choosing filter-qualified cards in provider sections. Every source remains in `sources` for attribution; alternate source metadata is not necessarily filter-qualified. Unfiltered responses list every source key. Older consumers may ignore this field; native Rust `ResultGroup` is unchanged.
+
 Do not persist GIPHY media or mix its results into a unified grid. Its native integration is disabled. Credentials never cross the JSON result contract. Native secure-vault calls must run on background workers.

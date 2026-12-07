@@ -70,7 +70,7 @@ impl MetadataFilters {
         Ok(())
     }
 
-    fn matches(&self, media: &Media) -> bool {
+    pub(crate) fn matches(&self, media: &Media) -> bool {
         if self.published_from.is_some() || self.published_until.is_some() {
             let Some(date) = media.published_at.as_deref().and_then(calendar_date) else {
                 return false;
