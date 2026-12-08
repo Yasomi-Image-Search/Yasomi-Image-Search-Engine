@@ -1,0 +1,23 @@
+{
+  "date": "2026-12-08",
+  "source_commit": "b61fbfa0b44d1b0121914a31cd407cda1af76f65",
+  "run": "https://github.com/Yasomi-Image-Search/Yasomi-Image-Search-Engine/actions/runs/48067083769",
+  "artifact": "live-provider-evidence",
+  "test": "provider_fixtures::live_provider_searches",
+  "test_duration_seconds": 20.48,
+  "measurement": "One hosted Linux provider-liveness test, not a client benchmark",
+  "queries": {
+    "openverse": "moon",
+    "nasa": "moon",
+    "artic": "moon",
+    "wikimedia": "moon",
+    "safebooru": "landscape",
+    "wallhaven": "landscape",
+    "archive": "moon",
+    "met": "sunflowers",
+    "yandere": "landscape",
+    "konachan": "landscape",
+    "lemmy": "landscape"
+  },
+  "assertions": "Every listed provider returned no provider errors and at least one normalized result. Rated providers used safe_only; archival providers without ratings used the explicit unrated test option."
+}

@@ -26,6 +26,11 @@ jobs:
       - name: Toolchain
         run: rustup toolchain install stable --profile minimal --component rustfmt --component clippy
       - run: cargo fmt --all --check
+      - name: Verify provider documentation against recorded evidence
+        shell: bash
+        run: |
+          python tools/provider_matrix.py
+          git diff --exit-code -- PROVIDERS.md
       - run: cargo clippy --workspace --all-targets --all-features --locked -- -D warnings
       - run: cargo test --workspace --all-features --locked
       - name: Opt-in live public providers

@@ -10,6 +10,8 @@ Engine main `18737bf` passed full Windows/Linux, audit, secret and temporary Win
 
 Client GUI behavior, final package lifecycle and equivalent client benchmarks remain independent gates. Approved account/provider credentials and production signing are still unavailable; no live Pinterest or production release claim is made. See [SECURITY.md](SECURITY.md) for precise dependency and threat-model evidence.
 
+The opt-in hosted Linux live-provider step in run 48067083769 passed all eleven public adapters in 20.48 seconds on 2026-12-08. Every provider returned no provider errors and at least one normalized result. This is measured test duration, not a client benchmark. [Recorded evidence](live-provider-evidence.json) identifies the exact revision, queries, test and log artifact. Rated providers use safe-only requests; archival providers use the explicit unrated option. The provider matrix reports success only for adapters named in this evidence, so enabling a future adapter cannot manufacture a successful live-test date.
+
 ## Provider evidence
 
 On 2026-12-01, direct public `moon` requests to Openverse, NASA, Art Institute and Wikimedia returned HTTP 200. Exact small public metadata responses are in `tests/live-evidence`. Rust parser and native HTTP smoke test results are recorded below after execution; HTTP 200 alone does not establish client integration.
