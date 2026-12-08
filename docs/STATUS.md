@@ -12,6 +12,8 @@ Client GUI behavior, final package lifecycle and equivalent client benchmarks re
 
 The opt-in hosted Linux live-provider step in run 48067083769 passed all eleven public adapters in 20.48 seconds on 2026-12-08. Every provider returned no provider errors and at least one normalized result. This is measured test duration, not a client benchmark. [Recorded evidence](live-provider-evidence.json) identifies the exact revision, queries, test and log artifact. Rated providers use safe-only requests; archival providers use the explicit unrated option. The provider matrix reports success only for adapters named in this evidence, so enabling a future adapter cannot manufacture a successful live-test date.
 
+Main `e4a02bb` also passed complete Windows/Linux/release/audit/secret checks in run 48129396574. Its test-only change enables the existing credential lifecycle regression on Linux, and the isolated real GNOME Keyring/Secret Service test passed. The `linux-vault-evidence` log proves exactly one test executed; a zero-test match cannot pass the helper. Client program pin `2fd98de` remains unchanged because these later changes affect tests, CI and documentation. macOS vault execution and approved live account access are still unverified.
+
 ## Provider evidence
 
 On 2026-12-01, direct public `moon` requests to Openverse, NASA, Art Institute and Wikimedia returned HTTP 200. Exact small public metadata responses are in `tests/live-evidence`. Rust parser and native HTTP smoke test results are recorded below after execution; HTTP 200 alone does not establish client integration.

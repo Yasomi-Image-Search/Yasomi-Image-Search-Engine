@@ -28,6 +28,8 @@ gh run list --repo Yasomi-Image-Search/Yasomi-Image-Search-Engine --workflow ci.
 
 Open the resulting run to inspect its exact revision, jobs and logs. These commands only coordinate the hosted workflow. The optional developer commands below describe the same checks; they are not required on the owner's PC.
 
+The hosted checks include real temporary credential lifecycle tests on Windows and Linux. Linux uses an isolated D-Bus/GNOME Keyring test session and uploads `linux-vault-evidence`; it does not use or alter the owner's desktop keyring. Normal Linux account access needs an available, unlocked compatible Secret Service. No approved live Pinterest login is inferred from these backend tests.
+
 Requires Rust 1.95+ and a native linker/C++ build toolchain. Windows uses Visual Studio Build Tools; Linux also requires pkg-config and libdbus-1 development packages for Secret Service. SQLite is bundled. Lockfiles pin the resolved dependency graph.
 
 ```sh
