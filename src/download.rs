@@ -8,6 +8,9 @@ use tokio::io::AsyncWriteExt;
 use tokio_util::sync::CancellationToken;
 
 pub const MAX_DOWNLOAD_BYTES: u64 = 100 * 1024 * 1024;
+fn filesystem_error(operation: &'static str, source: std::io::Error) -> EngineError {
+    EngineError::DownloadIo { operation, source }
+}
 pub fn safe_filename(name: &str) -> Result<(), EngineError> {
     let stem = name.split('.').next().unwrap_or("").to_uppercase();
     if name.is_empty()
@@ -58,7 +61,9 @@ async fn publish(
         return Err(EngineError::Cancelled);
     }
     // Same-directory hard linking publishes a complete file atomically without overwrite.
-    tokio::fs::hard_link(&pending.path, target).await?;
+    tokio::fs::hard_link(&pending.path, target)
+        .await
+        .map_err(|e| filesystem_error("publish completed file", e))?;
     Ok(())
 }
 
@@ -95,15 +100,20 @@ pub async fn download(
     if total.is_some_and(|n| n > MAX_DOWNLOAD_BYTES) {
         return Err(EngineError::TooLarge);
     }
-    tokio::fs::create_dir_all(directory).await?;
-    let directory = tokio::fs::canonicalize(directory).await?;
+    tokio::fs::create_dir_all(directory)
+        .await
+        .map_err(|e| filesystem_error("create destination directory", e))?;
+    let directory = tokio::fs::canonicalize(directory)
+        .await
+        .map_err(|e| filesystem_error("resolve destination directory", e))?;
     let target = directory.join(filename);
     let staging = directory.join(format!(".yasomi-{}.part", crate::accounts::random_secret()));
     let file = tokio::fs::OpenOptions::new()
         .write(true)
         .create_new(true)
         .open(&staging)
-        .await?;
+        .await
+        .map_err(|e| filesystem_error("create staging file", e))?;
     let mut pending = PendingFile {
         path: staging,
         file: Some(file),
@@ -129,7 +139,8 @@ pub async fn download(
             .as_mut()
             .expect("pending file open")
             .write_all(&chunk)
-            .await?;
+            .await
+            .map_err(|e| filesystem_error("write staging file", e))?;
         progress(bytes, total);
     }
     if !image_signature(&header) {
@@ -142,7 +153,8 @@ pub async fn download(
         .as_ref()
         .expect("pending file open")
         .sync_all()
-        .await?;
+        .await
+        .map_err(|e| filesystem_error("sync completed staging file", e))?;
     if total.is_some_and(|expected| expected != bytes) {
         return Err(EngineError::Invalid("download length mismatch".into()));
     }
@@ -197,7 +209,14 @@ mod tests {
             path: staging.clone(),
             file: None,
         };
-        assert!(publish(&mut pending, &target, &cancel).await.is_err());
+        let error = publish(&mut pending, &target, &cancel).await.unwrap_err();
+        assert!(matches!(
+            error,
+            EngineError::DownloadIo {
+                operation: "publish completed file",
+                source
+            } if source.kind() == std::io::ErrorKind::AlreadyExists
+        ));
         assert_eq!(tokio::fs::read(&target).await.unwrap(), b"complete");
         drop(pending);
         assert!(!staging.exists());

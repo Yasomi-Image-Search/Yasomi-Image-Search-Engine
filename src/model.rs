@@ -25,6 +25,12 @@ pub enum EngineError {
     Storage(#[from] rusqlite::Error),
     #[error("filesystem operation failed: {0}")]
     Io(#[from] std::io::Error),
+    #[error("download {operation} failed: {source}")]
+    DownloadIo {
+        operation: &'static str,
+        #[source]
+        source: std::io::Error,
+    },
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
