@@ -12,6 +12,21 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
       - run: rustup toolchain install stable --profile minimal
       - run: cargo +stable update -p rustix --precise 1.1.6
+      - name: Retain existing valid transitive dependency edges
+        run: |
+          python - <<'PY'
+          import pathlib
+          import subprocess
+          original = subprocess.check_output(['git', 'show', 'HEAD:Cargo.lock'], text=True)
+          marker = '\n[[package]]\nname = "yasomi-engine"\n'
+          before, rest = original.split(marker, 1)
+          root, after = rest.split('\n[[package]]\n', 1)
+          assert ' "rustix",\n' not in root
+          assert root.count(' "rusqlite",\n') == 1
+          root = root.replace(' "rusqlite",\n', ' "rusqlite",\n "rustix",\n', 1)
+          pathlib.Path('Cargo.lock').write_text(before + marker + root + '\n[[package]]\n' + after, encoding='utf-8')
+          PY
+          cargo +stable metadata --locked --format-version 1 > /dev/null
       - name: Export source patch
         run: |
           git diff -- Cargo.lock > cargo-lock.patch
