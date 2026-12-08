@@ -206,6 +206,41 @@ mod tests {
         );
     }
     #[test]
+    fn damaged_or_newer_databases_are_rejected_without_replacement() {
+        let dir = tempfile::tempdir().unwrap();
+        let damaged = dir.path().join("damaged.db");
+        let bytes = b"damaged user data that must not be silently replaced";
+        std::fs::write(&damaged, bytes).unwrap();
+        assert!(Store::open(&damaged).is_err());
+        assert_eq!(std::fs::read(&damaged).unwrap(), bytes);
+
+        let newer = dir.path().join("newer.db");
+        {
+            let connection = Connection::open(&newer).unwrap();
+            connection.pragma_update(None, "user_version", 2).unwrap();
+            connection
+                .execute_batch("CREATE TABLE future_data(value TEXT); INSERT INTO future_data VALUES ('preserve me');")
+                .unwrap();
+        }
+        let before = std::fs::read(&newer).unwrap();
+        assert!(matches!(Store::open(&newer), Err(EngineError::Invalid(_))));
+        assert_eq!(std::fs::read(&newer).unwrap(), before);
+    }
+    #[test]
+    fn malformed_privacy_preferences_fail_without_recording_history() {
+        let store = Store::memory().unwrap();
+        store
+            .connection
+            .execute(
+                "INSERT INTO preferences VALUES (1,?1)",
+                [r#"{"private_browsing":"invalid"}"#],
+            )
+            .unwrap();
+        assert!(store.preferences().is_err());
+        assert!(store.record_search("must not persist").is_err());
+        assert!(store.history("").unwrap().is_empty());
+    }
+    #[test]
     fn private_history_and_preferences() {
         let s = Store::memory().unwrap();
         let p = Preferences {
