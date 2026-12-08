@@ -19,13 +19,22 @@ See [PROVIDERS.md](PROVIDERS.md), [docs/CONTRACT.md](docs/CONTRACT.md) and [docs
 
 ## Build and test
 
+This development run uses GitHub-hosted Actions for all builds, tests, formatting checks and dependency audits. To run the complete Windows/Linux checks without installing or running the toolchain on your PC:
+
+```sh
+gh workflow run ci.yml --repo Yasomi-Image-Search/Yasomi-Image-Search-Engine --ref main
+gh run list --repo Yasomi-Image-Search/Yasomi-Image-Search-Engine --workflow ci.yml
+```
+
+Open the resulting run to inspect its exact revision, jobs and logs. These commands only coordinate the hosted workflow. The optional developer commands below describe the same checks; they are not required on the owner's PC.
+
 Requires Rust 1.95+ and a native linker/C++ build toolchain. Windows uses Visual Studio Build Tools; Linux also requires pkg-config and libdbus-1 development packages for Secret Service. SQLite is bundled. Lockfiles pin the resolved dependency graph.
 
 ```sh
 cargo fmt --all --check
-cargo clippy --workspace --all-targets -- -D warnings
-cargo test --workspace --locked
-cargo build --release --locked
+cargo clippy --workspace --all-targets --all-features --locked -- -D warnings
+cargo test --workspace --all-features --locked
+cargo build --release --all-features --locked
 cargo run --bin yasomi -- providers
 cargo run --bin yasomi -- openverse moon
 cargo run --bin yasomi -- nasa moon --include-unrated

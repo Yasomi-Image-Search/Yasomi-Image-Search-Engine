@@ -2,6 +2,14 @@
 
 Current implementation is an initial working engine, not the complete ecosystem specification.
 
+## Current hosted checkpoint, 2026-12-08
+
+All further builds, tests, formatters, GUI runs and benchmarks use hosted GitHub Actions. Local source edits and lightweight Git/Actions coordination are permitted. The historical local results below do not change that policy.
+
+Engine main `18737bf` passed full Windows/Linux, audit, secret and temporary Windows vault gates in [run 47867785258](https://github.com/Yasomi-Image-Search/Yasomi-Image-Search-Engine/actions/runs/47867785258): 68 unit tests plus one recorded-response integration test passed. The patched JSON parser addresses the December 6 advisories; JSON presentation also identifies canonical filter-qualified sources while retaining all attribution records. A follow-up branch replaces withdrawn pin-project-lite 0.2.18 with 0.2.19, prevents cancellation immediately before download publication, and tests preservation of damaged/newer databases and malformed privacy state. Those follow-ups require their own exact-source hosted pass before main advances.
+
+Client GUI behavior, final package lifecycle and equivalent client benchmarks remain independent gates. Approved account/provider credentials and production signing are still unavailable; no live Pinterest or production release claim is made. See [SECURITY.md](SECURITY.md) for precise dependency and threat-model evidence.
+
 ## Provider evidence
 
 On 2026-12-01, direct public `moon` requests to Openverse, NASA, Art Institute and Wikimedia returned HTTP 200. Exact small public metadata responses are in `tests/live-evidence`. Rust parser and native HTTP smoke test results are recorded below after execution; HTTP 200 alone does not establish client integration.
