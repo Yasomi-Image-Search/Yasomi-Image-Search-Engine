@@ -22,7 +22,7 @@ jobs:
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
       - if: runner.os == 'Linux'
-        run: sudo apt-get update && sudo apt-get install -y pkg-config libdbus-1-dev
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends pkg-config libdbus-1-dev dbus gnome-keyring libglib2.0-bin
       - name: Toolchain
         run: rustup toolchain install stable --profile minimal --component rustfmt --component clippy
       - run: cargo fmt --all --check
@@ -52,6 +52,18 @@ jobs:
       - name: Real Windows credential refresh and disconnect regression
         if: runner.os == 'Windows'
         run: cargo test --all-features --locked credential_refresh_cannot_restore_removed_or_replace_newer_session -- --ignored
+      - name: Real Linux Secret Service lifecycle regression
+        if: runner.os == 'Linux'
+        timeout-minutes: 3
+        shell: bash
+        run: dbus-run-session -- bash tools/linux-vault-test.sh
+      - name: Preserve Linux vault test evidence
+        if: always() && runner.os == 'Linux'
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: linux-vault-evidence
+          path: linux-vault-check.log
+          if-no-files-found: warn
       - run: cargo build --release --all-features --locked
       - name: Dependency audit
         run: cargo install cargo-audit --version 0.23.0 --locked && cargo audit

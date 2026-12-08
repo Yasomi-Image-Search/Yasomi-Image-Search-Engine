@@ -157,9 +157,9 @@ impl CredentialVault {
 #[cfg(test)]
 mod tests {
     use super::*;
-    #[cfg(target_os = "windows")]
+    #[cfg(any(target_os = "windows", target_os = "linux", target_os = "macos"))]
     #[test]
-    #[ignore = "opt-in real Windows Credential Manager round trip with temporary test secrets"]
+    #[ignore = "opt-in real OS credential-vault round trip with temporary test secrets"]
     fn credential_refresh_cannot_restore_removed_or_replace_newer_session() {
         let account = format!("test-{:032x}", rand::random::<u128>());
         struct Cleanup(String);
