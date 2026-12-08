@@ -216,9 +216,8 @@ mod tests {
         let queued_source = source.clone();
         let queued_target = target.clone();
         let queued_cancel = cancel.clone();
-        let queued = runtime.spawn_blocking(move || {
-            publish_file(&queued_source, &queued_target, &queued_cancel)
-        });
+        let queued = runtime
+            .spawn_blocking(move || publish_file(&queued_source, &queued_target, &queued_cancel));
         cancel.cancel();
         release_tx.send(()).unwrap();
         assert!(matches!(
@@ -242,14 +241,18 @@ mod tests {
         assert_eq!(std::fs::read(&target).unwrap(), b"complete");
         std::fs::write(&source, b"replacement").unwrap();
         assert_eq!(
-            rename_without_replacement(&source, &target).unwrap_err().kind(),
+            rename_without_replacement(&source, &target)
+                .unwrap_err()
+                .kind(),
             std::io::ErrorKind::AlreadyExists
         );
         assert_eq!(std::fs::read(&target).unwrap(), b"complete");
         let link = directory.path().join("link.png");
         std::os::unix::fs::symlink(&target, &link).unwrap();
         assert_eq!(
-            rename_without_replacement(&source, &link).unwrap_err().kind(),
+            rename_without_replacement(&source, &link)
+                .unwrap_err()
+                .kind(),
             std::io::ErrorKind::AlreadyExists
         );
         assert!(link.is_symlink());
@@ -262,7 +265,10 @@ mod tests {
     fn android_rename_primitive_has_only_one_concurrent_winner() {
         let directory = tempfile::tempdir().unwrap();
         let target = directory.path().join("image.png");
-        let sources = [directory.path().join("a.part"), directory.path().join("b.part")];
+        let sources = [
+            directory.path().join("a.part"),
+            directory.path().join("b.part"),
+        ];
         std::fs::write(&sources[0], b"complete-a").unwrap();
         std::fs::write(&sources[1], b"complete-b").unwrap();
         let barrier = std::sync::Barrier::new(2);
