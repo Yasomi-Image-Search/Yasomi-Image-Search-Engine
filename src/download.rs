@@ -48,8 +48,15 @@ impl Drop for PendingFile {
         let _ = std::fs::remove_file(&self.path);
     }
 }
-async fn publish(pending: &mut PendingFile, target: &Path) -> Result<(), EngineError> {
+async fn publish(
+    pending: &mut PendingFile,
+    target: &Path,
+    cancel: &CancellationToken,
+) -> Result<(), EngineError> {
     drop(pending.file.take());
+    if cancel.is_cancelled() {
+        return Err(EngineError::Cancelled);
+    }
     // Same-directory hard linking publishes a complete file atomically without overwrite.
     tokio::fs::hard_link(&pending.path, target).await?;
     Ok(())
@@ -139,7 +146,7 @@ pub async fn download(
     if total.is_some_and(|expected| expected != bytes) {
         return Err(EngineError::Invalid("download length mismatch".into()));
     }
-    publish(&mut pending, &target).await?;
+    publish(&mut pending, &target, cancel).await?;
     Ok(DownloadReceipt {
         path: target.clone(),
         bytes,
@@ -180,7 +187,8 @@ mod tests {
             file: None,
         };
         assert!(!target.exists());
-        publish(&mut pending, &target).await.unwrap();
+        let cancel = CancellationToken::new();
+        publish(&mut pending, &target, &cancel).await.unwrap();
         assert_eq!(tokio::fs::read(&target).await.unwrap(), b"complete");
         drop(pending);
         assert!(!staging.exists());
@@ -189,8 +197,28 @@ mod tests {
             path: staging.clone(),
             file: None,
         };
-        assert!(publish(&mut pending, &target).await.is_err());
+        assert!(publish(&mut pending, &target, &cancel).await.is_err());
         assert_eq!(tokio::fs::read(&target).await.unwrap(), b"complete");
+        drop(pending);
+        assert!(!staging.exists());
+    }
+    #[tokio::test]
+    async fn cancellation_after_transfer_prevents_publication_and_cleans_staging() {
+        let dir = tempfile::tempdir().unwrap();
+        let target = dir.path().join("image.png");
+        let staging = dir.path().join("staging.part");
+        tokio::fs::write(&staging, b"complete").await.unwrap();
+        let mut pending = PendingFile {
+            path: staging.clone(),
+            file: Some(tokio::fs::File::open(&staging).await.unwrap()),
+        };
+        let cancel = CancellationToken::new();
+        cancel.cancel();
+        assert!(matches!(
+            publish(&mut pending, &target, &cancel).await,
+            Err(EngineError::Cancelled)
+        ));
+        assert!(!target.exists());
         drop(pending);
         assert!(!staging.exists());
     }
