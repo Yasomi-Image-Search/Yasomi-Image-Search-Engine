@@ -51,20 +51,47 @@ impl Drop for PendingFile {
         let _ = std::fs::remove_file(&self.path);
     }
 }
+
+#[cfg(any(target_os = "android", all(test, target_os = "linux")))]
+fn rename_without_replacement(source: &Path, target: &Path) -> Result<(), std::io::Error> {
+    rustix::fs::renameat_with(
+        rustix::fs::CWD,
+        source,
+        rustix::fs::CWD,
+        target,
+        rustix::fs::RenameFlags::NOREPLACE,
+    )
+    .map_err(std::io::Error::from)
+}
+
+fn publish_file(
+    source: &Path,
+    target: &Path,
+    cancel: &CancellationToken,
+) -> Result<(), EngineError> {
+    if cancel.is_cancelled() {
+        return Err(EngineError::Cancelled);
+    }
+    #[cfg(target_os = "android")]
+    let result = rename_without_replacement(source, target);
+    #[cfg(not(target_os = "android"))]
+    let result = std::fs::hard_link(source, target);
+    result.map_err(|e| filesystem_error("publish completed file", e))
+}
+
 async fn publish(
     pending: &mut PendingFile,
     target: &Path,
     cancel: &CancellationToken,
 ) -> Result<(), EngineError> {
     drop(pending.file.take());
-    if cancel.is_cancelled() {
-        return Err(EngineError::Cancelled);
-    }
-    // Same-directory hard linking publishes a complete file atomically without overwrite.
-    tokio::fs::hard_link(&pending.path, target)
+    let source = pending.path.clone();
+    let target = target.to_owned();
+    let cancel = cancel.clone();
+    // Check cancellation in the filesystem worker, including time spent queued.
+    tokio::task::spawn_blocking(move || publish_file(&source, &target, &cancel))
         .await
-        .map_err(|e| filesystem_error("publish completed file", e))?;
-    Ok(())
+        .map_err(|_| EngineError::Invalid("download publication worker stopped".into()))?
 }
 
 /// A bounded download, with DNS addresses pinned after public-address validation.
@@ -168,6 +195,99 @@ pub async fn download(
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn cancellation_before_queued_publication_starts_preserves_staging() {
+        let directory = tempfile::tempdir().unwrap();
+        let source = directory.path().join("complete.part");
+        let target = directory.path().join("image.png");
+        std::fs::write(&source, b"complete").unwrap();
+        let runtime = tokio::runtime::Builder::new_current_thread()
+            .max_blocking_threads(1)
+            .build()
+            .unwrap();
+        let (ready_tx, ready_rx) = std::sync::mpsc::channel();
+        let (release_tx, release_rx) = std::sync::mpsc::channel();
+        let blocker = runtime.spawn_blocking(move || {
+            ready_tx.send(()).unwrap();
+            release_rx.recv().unwrap();
+        });
+        ready_rx.recv().unwrap();
+        let cancel = CancellationToken::new();
+        let queued_source = source.clone();
+        let queued_target = target.clone();
+        let queued_cancel = cancel.clone();
+        let queued = runtime.spawn_blocking(move || {
+            publish_file(&queued_source, &queued_target, &queued_cancel)
+        });
+        cancel.cancel();
+        release_tx.send(()).unwrap();
+        assert!(matches!(
+            runtime.block_on(queued).unwrap(),
+            Err(EngineError::Cancelled)
+        ));
+        runtime.block_on(blocker).unwrap();
+        assert!(!target.exists());
+        assert_eq!(std::fs::read(source).unwrap(), b"complete");
+    }
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn android_rename_primitive_is_complete_and_preserves_existing_files_and_symlinks() {
+        let directory = tempfile::tempdir().unwrap();
+        let source = directory.path().join("complete.part");
+        let target = directory.path().join("image.png");
+        std::fs::write(&source, b"complete").unwrap();
+        rename_without_replacement(&source, &target).unwrap();
+        assert!(!source.exists());
+        assert_eq!(std::fs::read(&target).unwrap(), b"complete");
+        std::fs::write(&source, b"replacement").unwrap();
+        assert_eq!(
+            rename_without_replacement(&source, &target).unwrap_err().kind(),
+            std::io::ErrorKind::AlreadyExists
+        );
+        assert_eq!(std::fs::read(&target).unwrap(), b"complete");
+        let link = directory.path().join("link.png");
+        std::os::unix::fs::symlink(&target, &link).unwrap();
+        assert_eq!(
+            rename_without_replacement(&source, &link).unwrap_err().kind(),
+            std::io::ErrorKind::AlreadyExists
+        );
+        assert!(link.is_symlink());
+        assert_eq!(std::fs::read(&target).unwrap(), b"complete");
+        assert_eq!(std::fs::read(&source).unwrap(), b"replacement");
+    }
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn android_rename_primitive_has_only_one_concurrent_winner() {
+        let directory = tempfile::tempdir().unwrap();
+        let target = directory.path().join("image.png");
+        let sources = [directory.path().join("a.part"), directory.path().join("b.part")];
+        std::fs::write(&sources[0], b"complete-a").unwrap();
+        std::fs::write(&sources[1], b"complete-b").unwrap();
+        let barrier = std::sync::Barrier::new(2);
+        let results = std::thread::scope(|scope| {
+            let a = scope.spawn(|| {
+                barrier.wait();
+                rename_without_replacement(&sources[0], &target)
+            });
+            let b = scope.spawn(|| {
+                barrier.wait();
+                rename_without_replacement(&sources[1], &target)
+            });
+            [a.join().unwrap(), b.join().unwrap()]
+        });
+        assert_eq!(results.iter().filter(|result| result.is_ok()).count(), 1);
+        assert!(
+            results
+                .iter()
+                .filter_map(|result| result.as_ref().err())
+                .all(|error| error.kind() == std::io::ErrorKind::AlreadyExists)
+        );
+        let bytes = std::fs::read(target).unwrap();
+        assert!(bytes == b"complete-a" || bytes == b"complete-b");
+        assert_eq!(sources.iter().filter(|source| source.exists()).count(), 1);
+    }
     #[test]
     fn rejects_traversal_and_devices() {
         for name in [
