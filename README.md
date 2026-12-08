@@ -43,6 +43,14 @@ cargo run --bin yasomi -- nasa moon --include-unrated
 Separate opt-in, quota-consuming API smoke test:
 
 ```sh
+gh workflow run ci.yml --repo Yasomi-Image-Search/Yasomi-Image-Search-Engine --ref main -f live_providers=true
+```
+
+This runs once on the hosted Linux job and uploads `live-provider-evidence` with the exact source revision and API test log. It does not retry failures into a passing benchmark, and does not run on ordinary pushes. Provider availability and quota can cause a genuine live failure even when offline tests pass. No API credentials are required by the eleven current public adapters.
+
+Equivalent optional developer command:
+
+```sh
 cargo test --test provider_fixtures live_provider_searches -- --ignored --nocapture
 ```
 

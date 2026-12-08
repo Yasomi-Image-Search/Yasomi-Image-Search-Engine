@@ -1,5 +1,13 @@
 name: Engine checks
-on: [push, pull_request, workflow_dispatch]
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      live_providers:
+        description: Run the opt-in public API smoke test (uses provider quota)
+        type: boolean
+        default: false
 permissions:
   contents: read
 jobs:
@@ -20,6 +28,22 @@ jobs:
       - run: cargo fmt --all --check
       - run: cargo clippy --workspace --all-targets --all-features --locked -- -D warnings
       - run: cargo test --workspace --all-features --locked
+      - name: Opt-in live public providers
+        if: runner.os == 'Linux' && inputs.live_providers == true
+        timeout-minutes: 5
+        shell: bash
+        run: |
+          git rev-parse HEAD > live-provider-source.txt
+          cargo test --workspace --all-features --locked --test provider_fixtures live_provider_searches -- --ignored --nocapture 2>&1 | tee live-provider-check.log
+      - name: Preserve live test evidence
+        if: always() && runner.os == 'Linux' && inputs.live_providers == true
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: live-provider-evidence
+          path: |
+            live-provider-source.txt
+            live-provider-check.log
+          if-no-files-found: error
       - name: Real Windows credential refresh and disconnect regression
         if: runner.os == 'Windows'
         run: cargo test --all-features --locked credential_refresh_cannot_restore_removed_or_replace_newer_session -- --ignored
