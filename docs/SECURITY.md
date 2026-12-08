@@ -4,6 +4,12 @@
 
 The minimum `serde_json` version is 1.0.157, addressing [RUSTSEC-2026-0649](https://rustsec.org/advisories/RUSTSEC-2026-0649.html) and [RUSTSEC-2026-0650](https://rustsec.org/advisories/RUSTSEC-2026-0650.html). The lockfile was resolved on a hosted GitHub Actions runner in run 47865558530; only that package's version and registry checksum changed. Full hosted platform and audit checks must pass for the resulting commit before distribution. Older functional checkpoints are not evidence that these newer advisories passed.
 
+Revision `18737bf` passed full hosted Windows/Linux checks, dependency audits, secret scanning and the real temporary Windows credential lifecycle regression in [run 47867785258](https://github.com/Yasomi-Image-Search/Yasomi-Image-Search-Engine/actions/runs/47867785258). The unit suite passed 68 tests, plus one recorded-response integration test; live APIs were not rerun by this deterministic check.
+
+## Withdrawn pin projection release, 2026-12-08
+
+The engine lockfile also moves `pin-project-lite` 0.2.18 to 0.2.19, resolved on hosted Actions in run 48063084921. Only its version and checksum changed. [Upstream's release notes](https://github.com/taiki-e/pin-project-lite/releases/tag/v0.2.19) describe corrected Drop/PinnedDrop parsing checks; its changelog marks 0.2.17 and 0.2.18 as withdrawn for the corrected bug. This informational audit warning was not a reason to ignore the upstream fix. Full checks for this new lockfile remain a separate required gate. Existing transitive Secret Service maintenance warnings are disclosed rather than suppressed.
+
 Provider APIs, metadata, media URLs, downloaded bytes and deep links are untrusted. Attackers can supply malformed JSON, enormous payloads, private-address URLs, HTML disguised as images, traversal names and forged OAuth callbacks.
 
 Controls implemented include bounded JSON and download sizes, TLS-only requests, no automatic HTTP redirects, URL/userinfo/local-host rejection, public DNS address validation and address pinning for downloads, filename/device checks, create-new files, supported raster signatures, cancellation cleanup, SQL parameters, unknown-rating exclusion, single-use OAuth transactions with random state/expiry/exact redirect matching, and desktop OS credential storage.
