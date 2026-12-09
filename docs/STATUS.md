@@ -2,9 +2,17 @@
 
 Current implementation is an initial working engine, not the complete ecosystem specification.
 
-## Current hosted checkpoint, 2026-12-08
+## Current hosted checkpoint, 2026-12-09
 
 All further builds, tests, formatters, GUI runs and benchmarks use hosted GitHub Actions. Local source edits and lightweight Git/Actions coordination are permitted. The historical local results below do not change that policy.
+
+### Android publication qualification
+
+The candidate program revision `dd3ecfc06cf04bad169537f0826d68cd5ac923e3` and documentation checkpoint `cef445d451e3362efc70e9391c04b9e3b953814e` passed complete hosted Engine checks in runs [48144761217](https://github.com/Yasomi-Image-Search/Yasomi-Image-Search-Engine/actions/runs/48144761217) and [48365303972](https://github.com/Yasomi-Image-Search/Yasomi-Image-Search-Engine/actions/runs/48365303972). Windows passed 72 unit tests; Linux passed 74, including the exclusive-rename primitive tests. Each platform also passed the recorded-response integration test and its explicit real OS-vault regression. Release, audit and secret gates passed. Live APIs are a separate opt-in check.
+
+The Android x86_64 diagnostic workflow is now fully green at Mobile `622f2f2` in [run 48365046153](https://github.com/Yasomi-Image-Search/Yasomi-Image-Search-Mobile-Dart/actions/runs/48365046153). This covers the actual emulator's permitted download, no-overwrite duplicate check, pre-start cancellation, real Keystore, gallery/FileProvider and persistence workflow. The previous diagnostic isolated EACCES to hard-link publication; the candidate uses exclusive rename on Android. Full three-ABI/APK/AAB qualification is still required before advancing this Engine candidate to main. See [exact evidence and filesystem requirements](ANDROID_PUBLICATION.md). Current-source client packages and matched benchmarks remain independent gates.
+
+### Earlier main checkpoints
 
 Engine main `18737bf` passed full Windows/Linux, audit, secret and temporary Windows vault gates in [run 47867785258](https://github.com/Yasomi-Image-Search/Yasomi-Image-Search-Engine/actions/runs/47867785258): 68 unit tests plus one recorded-response integration test passed. The patched JSON parser addresses the December 6 advisories; JSON presentation also identifies canonical filter-qualified sources while retaining all attribution records. A follow-up branch replaces withdrawn pin-project-lite 0.2.18 with 0.2.19, prevents cancellation immediately before download publication, and tests preservation of damaged/newer databases and malformed privacy state. Those follow-ups require their own exact-source hosted pass before main advances.
 
