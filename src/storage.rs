@@ -275,7 +275,10 @@ mod tests {
         let collection = store.create_collection("Art").unwrap();
         store.add_to_collection(collection, &replacement).unwrap();
         assert_eq!(store.favorites().unwrap().len(), 2);
-        assert_eq!(store.collection_items(collection).unwrap()[0].title, replacement.title);
+        assert_eq!(
+            store.collection_items(collection).unwrap()[0].title,
+            replacement.title
+        );
     }
     #[test]
     fn favorite_deduplicates_and_collection_integrity() {
