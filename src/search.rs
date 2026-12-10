@@ -201,6 +201,24 @@ mod tests {
         engine.cooldown("nasa", u64::MAX).await;
         assert!(engine.gates["nasa"].lock().await.is_none());
     }
+    #[tokio::test]
+    async fn cancelled_search_can_be_replaced_before_its_future_is_dropped() {
+        let engine = Engine::new().unwrap();
+        engine.cooldown("nasa", 120).await;
+        let request = request();
+        let old_cancel = CancellationToken::new();
+        let next_cancel = CancellationToken::new();
+        let mut old = std::pin::pin!(engine.one("nasa", &request, &old_cancel));
+        assert!(futures_util::poll!(old.as_mut()).is_pending());
+        old_cancel.cancel();
+        let mut next = std::pin::pin!(engine.one("nasa", &request, &next_cancel));
+        assert!(futures_util::poll!(next.as_mut()).is_pending());
+        assert!(matches!(old.await, Err(EngineError::Cancelled)));
+        assert_eq!(engine.active.lock().unwrap().len(), 1);
+        next_cancel.cancel();
+        assert!(matches!(next.await, Err(EngineError::Cancelled)));
+        assert!(engine.active.lock().unwrap().is_empty());
+    }
     fn request() -> SearchRequest {
         SearchRequest {
             protocol_version: 1,
