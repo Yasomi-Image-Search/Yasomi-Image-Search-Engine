@@ -14,7 +14,7 @@ crate-type = ["rlib"]
 tokio = { version = "=1.54.1", features = ["rt-multi-thread", "macros", "sync", "time", "fs", "io-util", "net"] }
 tokio-util = "0.7"
 reqwest = { version = "=0.12.28", default-features = false, features = ["rustls-tls-webpki-roots", "json", "stream"] }
-serde = { version = "1", features = ["derive"] }
+serde = { version = "1.0.230", features = ["derive"] }
 serde_json = "1.0.157"
 thiserror = "2"
 url = "2"
