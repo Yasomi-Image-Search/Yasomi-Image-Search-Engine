@@ -15,7 +15,7 @@ use tokio_util::sync::CancellationToken;
 pub struct Engine {
     client: reqwest::Client,
     gates: Arc<HashMap<String, AsyncMutex<Option<Instant>>>>,
-    active: Arc<Mutex<HashSet<String>>>,
+    active: Arc<Mutex<HashMap<String, Arc<CancellationToken>>>>,
 }
 impl Engine {
     pub fn new() -> Result<Self, EngineError> {
@@ -80,29 +80,37 @@ impl Engine {
             return Err(EngineError::Cancelled);
         }
         let key = format!("{id}:{}:{}:{}", r.query, r.page, r.safe_only);
+        let lease = Arc::new(c.clone());
         {
             let mut active = self.active.lock().unwrap_or_else(|e| e.into_inner());
-            if !active.insert(key.clone()) {
+            if active.get(&key).is_some_and(|token| !token.is_cancelled()) {
                 return Err(EngineError::Invalid(
                     "identical search already running".into(),
                 ));
             }
+            active.insert(key.clone(), lease.clone());
         }
         struct Guard {
-            active: Arc<Mutex<HashSet<String>>>,
+            active: Arc<Mutex<HashMap<String, Arc<CancellationToken>>>>,
             key: String,
+            lease: Arc<CancellationToken>,
         }
         impl Drop for Guard {
             fn drop(&mut self) {
-                self.active
-                    .lock()
-                    .unwrap_or_else(|e| e.into_inner())
-                    .remove(&self.key);
+                let mut active = self.active.lock().unwrap_or_else(|e| e.into_inner());
+                // A cancelled operation must not remove its replacement's lease.
+                if active
+                    .get(&self.key)
+                    .is_some_and(|token| Arc::ptr_eq(token, &self.lease))
+                {
+                    active.remove(&self.key);
+                }
             }
         }
         let _guard = Guard {
             active: self.active.clone(),
             key,
+            lease,
         };
         let gate = self
             .gates
@@ -217,6 +225,26 @@ mod tests {
         assert_eq!(engine.active.lock().unwrap().len(), 1);
         next_cancel.cancel();
         assert!(matches!(next.await, Err(EngineError::Cancelled)));
+        assert!(engine.active.lock().unwrap().is_empty());
+    }
+    #[tokio::test]
+    async fn live_identical_search_is_rejected_without_removing_its_owner() {
+        let engine = Engine::new().unwrap();
+        engine.cooldown("nasa", 120).await;
+        let request = request();
+        let cancel = CancellationToken::new();
+        let other_cancel = CancellationToken::new();
+        let mut owner = std::pin::pin!(engine.one("nasa", &request, &cancel));
+        assert!(futures_util::poll!(owner.as_mut()).is_pending());
+        let mut duplicate = std::pin::pin!(engine.one("nasa", &request, &other_cancel));
+        assert!(matches!(
+            futures_util::poll!(duplicate.as_mut()),
+            std::task::Poll::Ready(Err(EngineError::Invalid(message)))
+                if message == "identical search already running"
+        ));
+        assert_eq!(engine.active.lock().unwrap().len(), 1);
+        cancel.cancel();
+        assert!(matches!(owner.await, Err(EngineError::Cancelled)));
         assert!(engine.active.lock().unwrap().is_empty());
     }
     fn request() -> SearchRequest {
