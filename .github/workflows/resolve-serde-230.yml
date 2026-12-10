@@ -1,0 +1,65 @@
+name: Resolve reviewed Serde 1.0.230 triplet
+on:
+  push:
+    paths:
+      - .github/workflows/resolve-serde-230.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  resolve:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+      - run: rustup toolchain install 1.99.1 --profile minimal
+      - name: Resolve only the reviewed Serde patch release
+        shell: bash
+        run: |
+          cp Cargo.lock "$RUNNER_TEMP/serde-before.lock"
+          cargo +1.99.1 update -p serde --precise 1.0.230
+          cargo +1.99.1 update -p serde_derive --precise 1.0.230
+          git diff --binary -- Cargo.lock > serde-lock.patch
+          python - <<'PY'
+          import json, os, pathlib, tomllib
+          before = tomllib.loads((pathlib.Path(os.environ['RUNNER_TEMP']) / 'serde-before.lock').read_text())
+          after = tomllib.loads(pathlib.Path('Cargo.lock').read_text())
+          checksums = {
+              'serde': '8437a8b4601ee770ce0c773480d21c760ee62f8fd64acfa662c4ab70a984f7a9',
+              'serde_core': '10d1b8f4d9b0d838d1d99669695e4f1624eee663c864b8082bf19e9ee97d9d28',
+              'serde_derive': 'b0ae7ca74a3d1f19b1f0505dd53c9be96d8f4b54175516764124da7422cfb85e',
+          }
+          def unchanged_packages(document):
+              return sorted((p for p in document['package'] if p['name'] not in checksums),
+                            key=lambda p: (p['name'], p['version'], p.get('source', '')))
+          if unchanged_packages(before) != unchanged_packages(after):
+              raise SystemExit('Rejected unrelated package/dependency-edge drift')
+          if {k: v for k, v in before.items() if k != 'package'} != {k: v for k, v in after.items() if k != 'package'}:
+              raise SystemExit('Rejected unrelated lockfile header drift')
+          for name, checksum in checksums.items():
+              old = [p for p in before['package'] if p['name'] == name]
+              new = [p for p in after['package'] if p['name'] == name]
+              if len(old) != 1 or len(new) != 1 or old[0]['version'] != '1.0.229':
+                  raise SystemExit('Unexpected previous Serde package identity')
+              if new[0]['version'] != '1.0.230' or new[0].get('checksum') != checksum:
+                  raise SystemExit('Rejected Serde version/checksum mismatch')
+              if {k: v for k, v in old[0].items() if k not in ('version', 'checksum')} != {k: v for k, v in new[0].items() if k not in ('version', 'checksum')}:
+                  raise SystemExit('Rejected unexpected Serde dependency-edge change')
+          pathlib.Path('serde-resolution.json').write_text(json.dumps({
+              'source': os.environ['GITHUB_SHA'], 'packages': checksums,
+              'old_version': '1.0.229', 'new_version': '1.0.230',
+              'unrelated_changes': False,
+          }, indent=2) + '\n')
+          PY
+          cargo +1.99.1 metadata --locked --format-version 1 --no-deps > /dev/null
+      - name: Preserve exact lock evidence even on rejected drift
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: serde-230-lock-resolution
+          path: |
+            Cargo.lock
+            ${{ runner.temp }}/serde-before.lock
+            serde-lock.patch
+            serde-resolution.json
+          if-no-files-found: error
