@@ -1,10 +1,10 @@
 {
-  "date": "2026-12-08",
-  "source_commit": "b61fbfa0b44d1b0121914a31cd407cda1af76f65",
-  "run": "https://github.com/Yasomi-Image-Search/Yasomi-Image-Search-Engine/actions/runs/48067083769",
+  "date": "2026-12-10",
+  "source_commit": "a9917b8381938c8ac6c9ea489efc3de9ab115326",
+  "run": "https://github.com/Yasomi-Image-Search/Yasomi-Image-Search-Engine/actions/runs/48559336781",
   "artifact": "live-provider-evidence",
   "test": "provider_fixtures::live_provider_searches",
-  "test_duration_seconds": 20.48,
+  "test_duration_seconds": 26.28,
   "measurement": "One hosted Linux provider-liveness test, not a client benchmark",
   "queries": {
     "openverse": "moon",
