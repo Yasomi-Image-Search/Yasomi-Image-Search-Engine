@@ -108,11 +108,13 @@ impl Store {
         Ok(())
     }
     pub fn add_to_collection(&self, id: i64, m: &Media) -> Result<(), EngineError> {
+        let tx = self.connection.unchecked_transaction()?;
         self.favorite(m)?;
-        self.connection.execute(
+        tx.execute(
             "INSERT OR IGNORE INTO collection_items VALUES (?1,?2,?3)",
             params![id, m.provider, m.id],
         )?;
+        tx.commit()?;
         Ok(())
     }
     pub fn collections(&self) -> Result<Vec<(i64, String)>, EngineError> {
@@ -252,6 +254,28 @@ mod tests {
         assert!(s.history("").unwrap().is_empty());
         assert_eq!(s.preferences().unwrap(), p);
         assert!(!serde_json::to_string(&p).unwrap().contains("token"));
+    }
+    #[test]
+    fn failed_collection_add_preserves_existing_favorites_and_leaves_no_new_rows() {
+        let store = Store::memory().unwrap();
+        let original = Media::empty(
+            "artic",
+            "existing".into(),
+            "Original metadata".into(),
+            "https://www.artic.edu/artworks/1".into(),
+        );
+        store.favorite(&original).unwrap();
+        let mut replacement = original.clone();
+        replacement.title = "Updated metadata".into();
+        assert!(store.add_to_collection(999, &replacement).is_err());
+        assert_eq!(store.favorites().unwrap()[0].title, original.title);
+        replacement.id = "new".into();
+        assert!(store.add_to_collection(999, &replacement).is_err());
+        assert_eq!(store.favorites().unwrap().len(), 1);
+        let collection = store.create_collection("Art").unwrap();
+        store.add_to_collection(collection, &replacement).unwrap();
+        assert_eq!(store.favorites().unwrap().len(), 2);
+        assert_eq!(store.collection_items(collection).unwrap()[0].title, replacement.title);
     }
     #[test]
     fn favorite_deduplicates_and_collection_integrity() {
