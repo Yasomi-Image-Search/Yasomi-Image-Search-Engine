@@ -30,7 +30,7 @@ Open the resulting run to inspect its exact revision, jobs and logs. These comma
 
 The hosted checks include real temporary credential lifecycle tests on Windows and Linux. Linux uses an isolated D-Bus/GNOME Keyring test session and uploads `linux-vault-evidence`; it does not use or alter the owner's desktop keyring. Normal Linux account access needs an available, unlocked compatible Secret Service. No approved live Pinterest login is inferred from these backend tests.
 
-Requires Rust 1.95+ and a native linker/C++ build toolchain. Windows uses Visual Studio Build Tools; Linux also requires pkg-config and libdbus-1 development packages for Secret Service. SQLite is bundled. Lockfiles pin the resolved dependency graph.
+The package declares Rust 1.95 as its minimum; that declaration is not an independently tested minimum-toolchain guarantee. The toolchain step in the exact Engine906 Windows/Linux gate records hosted stable Rust 1.100.1; the guarded dependency resolver explicitly used Cargo 1.99.1. Use the recorded toolchain when reproducing a specific result. A native linker/C++ toolchain is also required: Visual Studio Build Tools on Windows, and pkg-config plus libdbus-1 development packages for Linux Secret Service. SQLite is bundled. Lockfiles pin the resolved dependency graph.
 
 ```sh
 cargo fmt --all --check
