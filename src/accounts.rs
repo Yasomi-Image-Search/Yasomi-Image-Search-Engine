@@ -385,14 +385,25 @@ mod tests {
                 let (mut socket, _) = listener.accept().await.unwrap();
                 read_authorized(&mut socket).await;
                 socket.write_all(format!("HTTP/1.1 429 Too Many Requests\r\nRetry-After: {header}\r\nContent-Length: 0\r\nConnection: close\r\n\r\n").as_bytes()).await.unwrap();
-                assert!(tokio::time::timeout(Duration::from_millis(150), listener.accept()).await.is_err());
+                assert!(
+                    tokio::time::timeout(Duration::from_millis(150), listener.accept())
+                        .await
+                        .is_err()
+                );
             });
             let cooldown = PinterestCooldown::new(None);
             let url = format!("http://{address}/v5/boards");
-            let request = || reqwest::Client::new().get(&url).bearer_auth("test-only-token");
+            let request = || {
+                reqwest::Client::new()
+                    .get(&url)
+                    .bearer_auth("test-only-token")
+            };
             assert!(matches!(
                 pinterest_json(request(), &CancellationToken::new(), &cooldown).await,
-                Err(EngineError::RetryAfter { status: 429, retry_after_secs: 119..=120 })
+                Err(EngineError::RetryAfter {
+                    status: 429,
+                    retry_after_secs: 119..=120
+                })
             ));
             let cancel = CancellationToken::new();
             let trigger = cancel.clone();
@@ -428,10 +439,14 @@ mod tests {
         let cooldown = PinterestCooldown::new(None);
         let started = Instant::now();
         let value = pinterest_json(
-            reqwest::Client::new().get(format!("http://{address}/v5/pins")).bearer_auth("test-only-token"),
+            reqwest::Client::new()
+                .get(format!("http://{address}/v5/pins"))
+                .bearer_auth("test-only-token"),
             &CancellationToken::new(),
             &cooldown,
-        ).await.unwrap();
+        )
+        .await
+        .unwrap();
         assert!(started.elapsed() >= Duration::from_secs(1));
         assert_eq!(value["items"], serde_json::json!([]));
         assert!(cooldown.lock().await.is_none());
@@ -450,13 +465,24 @@ mod tests {
             socket.write_all(b"HTTP/1.1 429 Too Many Requests\r\nRetry-After: 10\r\nContent-Length: 0\r\nConnection: close\r\n\r\n").await.unwrap();
             tokio::time::sleep(Duration::from_millis(20)).await;
             trigger.cancel();
-            assert!(tokio::time::timeout(Duration::from_millis(150), listener.accept()).await.is_err());
+            assert!(
+                tokio::time::timeout(Duration::from_millis(150), listener.accept())
+                    .await
+                    .is_err()
+            );
         });
         let cooldown = PinterestCooldown::new(None);
-        assert!(matches!(pinterest_json(
-            reqwest::Client::new().get(format!("http://{address}/v5/pins")).bearer_auth("test-only-token"),
-            &cancel, &cooldown,
-        ).await, Err(EngineError::Cancelled)));
+        assert!(matches!(
+            pinterest_json(
+                reqwest::Client::new()
+                    .get(format!("http://{address}/v5/pins"))
+                    .bearer_auth("test-only-token"),
+                &cancel,
+                &cooldown,
+            )
+            .await,
+            Err(EngineError::Cancelled)
+        ));
         let (started, delay) = cooldown.lock().await.unwrap();
         assert!(delay.saturating_sub(started.elapsed()) > Duration::from_secs(9));
         server.await.unwrap();
