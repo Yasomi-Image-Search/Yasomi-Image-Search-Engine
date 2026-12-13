@@ -4,6 +4,7 @@ use crate::auth::CredentialVault;
 use crate::{CancellationToken, model::EngineError, network};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
+use std::time::{Duration, Instant};
 #[cfg(any(target_os = "windows", target_os = "linux", target_os = "macos"))]
 use std::time::{SystemTime, UNIX_EPOCH};
 
@@ -179,6 +180,49 @@ pub struct PinterestClient {
     client: reqwest::Client,
     tokens: TokenSet,
 }
+
+// One bounded provider gate survives account/client replacement without retaining
+// identities, tokens or private responses. A provider cooldown applies to all accounts.
+type PinterestCooldown = tokio::sync::Mutex<Option<(Instant, Duration)>>;
+static PINTEREST_COOLDOWN: PinterestCooldown = tokio::sync::Mutex::const_new(None);
+
+async fn pinterest_json(
+    request: reqwest::RequestBuilder,
+    cancel: &CancellationToken,
+    cooldown: &PinterestCooldown,
+) -> Result<serde_json::Value, EngineError> {
+    let mut gate = tokio::select! {
+        biased;
+        _ = cancel.cancelled() => return Err(EngineError::Cancelled),
+        guard = cooldown.lock() => guard,
+    };
+    if let Some((started, delay)) = *gate {
+        loop {
+            let remaining = delay.saturating_sub(started.elapsed());
+            if remaining.is_zero() {
+                break;
+            }
+            tokio::select! {
+                biased;
+                _ = cancel.cancelled() => return Err(EngineError::Cancelled),
+                _ = tokio::time::sleep(remaining.min(Duration::from_secs(30))) => {},
+            }
+        }
+    }
+    let result = network::json_request(request, cancel, |delay| {
+        *gate = Some((Instant::now(), delay));
+    })
+    .await;
+    *gate = match &result {
+        Err(EngineError::RetryAfter {
+            retry_after_secs, ..
+        }) => Some((Instant::now(), Duration::from_secs(*retry_after_secs))),
+        Err(EngineError::Cancelled) => *gate,
+        _ => None,
+    };
+    result
+}
+
 impl PinterestClient {
     pub fn new(tokens: TokenSet) -> Result<Self, EngineError> {
         tokens.validate()?;
@@ -202,13 +246,12 @@ impl PinterestClient {
                 .append_pair("bookmark", bookmark)
                 .append_pair("page_size", "25");
         }
-        let response = tokio::select! { _=cancel.cancelled()=>return Err(EngineError::Cancelled),r=self.client.get(url).bearer_auth(&self.tokens.access_token).send()=>r.map_err(EngineError::Network)?};
-        if !response.status().is_success() {
-            return Err(EngineError::Http(response.status().as_u16()));
-        }
-        Ok(serde_json::from_slice(
-            &network::bounded_bytes(response, network::MAX_JSON_BYTES, cancel).await?,
-        )?)
+        pinterest_json(
+            self.client.get(url).bearer_auth(&self.tokens.access_token),
+            cancel,
+            &PINTEREST_COOLDOWN,
+        )
+        .await
     }
     pub async fn profile(&self, cancel: &CancellationToken) -> Result<AccountProfile, EngineError> {
         let v = self.get("user_account", None, cancel).await?;
@@ -321,6 +364,104 @@ pub fn validate_id(id: &str) -> Result<(), EngineError> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use tokio::io::{AsyncReadExt, AsyncWriteExt};
+
+    async fn read_authorized(socket: &mut tokio::net::TcpStream) {
+        let mut bytes = vec![0; 4096];
+        let count = socket.read(&mut bytes).await.unwrap();
+        let request = String::from_utf8_lossy(&bytes[..count]).to_lowercase();
+        assert!(request.contains("authorization: bearer test-only-token\r\n"));
+    }
+
+    #[tokio::test]
+    async fn account_retry_after_headers_survive_client_replacement_and_cancel() {
+        for header in [
+            "120".to_owned(),
+            httpdate::fmt_http_date(std::time::SystemTime::now() + Duration::from_secs(120)),
+        ] {
+            let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+            let address = listener.local_addr().unwrap();
+            let server = tokio::spawn(async move {
+                let (mut socket, _) = listener.accept().await.unwrap();
+                read_authorized(&mut socket).await;
+                socket.write_all(format!("HTTP/1.1 429 Too Many Requests\r\nRetry-After: {header}\r\nContent-Length: 0\r\nConnection: close\r\n\r\n").as_bytes()).await.unwrap();
+                assert!(tokio::time::timeout(Duration::from_millis(150), listener.accept()).await.is_err());
+            });
+            let cooldown = PinterestCooldown::new(None);
+            let url = format!("http://{address}/v5/boards");
+            let request = || reqwest::Client::new().get(&url).bearer_auth("test-only-token");
+            assert!(matches!(
+                pinterest_json(request(), &CancellationToken::new(), &cooldown).await,
+                Err(EngineError::RetryAfter { status: 429, retry_after_secs: 119..=120 })
+            ));
+            let cancel = CancellationToken::new();
+            let trigger = cancel.clone();
+            tokio::spawn(async move {
+                tokio::time::sleep(Duration::from_millis(20)).await;
+                trigger.cancel();
+            });
+            assert!(matches!(
+                pinterest_json(request(), &cancel, &cooldown).await,
+                Err(EngineError::Cancelled)
+            ));
+            assert!(cooldown.lock().await.is_some());
+            server.await.unwrap();
+        }
+    }
+
+    #[tokio::test]
+    async fn account_short_retry_preserves_authorization_and_success_clears_cooldown() {
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let address = listener.local_addr().unwrap();
+        let server = tokio::spawn(async move {
+            for attempt in 0..2 {
+                let (mut socket, _) = listener.accept().await.unwrap();
+                read_authorized(&mut socket).await;
+                let response = if attempt == 0 {
+                    "HTTP/1.1 429 Too Many Requests\r\nRetry-After: 1\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"
+                } else {
+                    "HTTP/1.1 200 OK\r\nContent-Length: 12\r\nConnection: close\r\n\r\n{\"items\":[]}"
+                };
+                socket.write_all(response.as_bytes()).await.unwrap();
+            }
+        });
+        let cooldown = PinterestCooldown::new(None);
+        let started = Instant::now();
+        let value = pinterest_json(
+            reqwest::Client::new().get(format!("http://{address}/v5/pins")).bearer_auth("test-only-token"),
+            &CancellationToken::new(),
+            &cooldown,
+        ).await.unwrap();
+        assert!(started.elapsed() >= Duration::from_secs(1));
+        assert_eq!(value["items"], serde_json::json!([]));
+        assert!(cooldown.lock().await.is_none());
+        server.await.unwrap();
+    }
+
+    #[tokio::test]
+    async fn account_cancel_during_retry_keeps_remaining_server_cooldown() {
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let address = listener.local_addr().unwrap();
+        let cancel = CancellationToken::new();
+        let trigger = cancel.clone();
+        let server = tokio::spawn(async move {
+            let (mut socket, _) = listener.accept().await.unwrap();
+            read_authorized(&mut socket).await;
+            socket.write_all(b"HTTP/1.1 429 Too Many Requests\r\nRetry-After: 10\r\nContent-Length: 0\r\nConnection: close\r\n\r\n").await.unwrap();
+            tokio::time::sleep(Duration::from_millis(20)).await;
+            trigger.cancel();
+            assert!(tokio::time::timeout(Duration::from_millis(150), listener.accept()).await.is_err());
+        });
+        let cooldown = PinterestCooldown::new(None);
+        assert!(matches!(pinterest_json(
+            reqwest::Client::new().get(format!("http://{address}/v5/pins")).bearer_auth("test-only-token"),
+            &cancel, &cooldown,
+        ).await, Err(EngineError::Cancelled)));
+        let (started, delay) = cooldown.lock().await.unwrap();
+        assert!(delay.saturating_sub(started.elapsed()) > Duration::from_secs(9));
+        server.await.unwrap();
+    }
+
     #[cfg(any(target_os = "windows", target_os = "linux", target_os = "macos"))]
     #[tokio::test]
     async fn cancelled_session_load_does_not_read_credentials() {

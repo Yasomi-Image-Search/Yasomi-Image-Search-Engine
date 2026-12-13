@@ -178,8 +178,21 @@ pub async fn json(
     url: Url,
     cancel: &CancellationToken,
 ) -> Result<serde_json::Value, EngineError> {
+    json_request(client.get(url), cancel, |_| {}).await
+}
+
+/// Retry replayable JSON GETs without dropping caller-supplied authorization.
+/// This helper never caches responses and preserves the client's redirect policy.
+pub(crate) async fn json_request(
+    request: reqwest::RequestBuilder,
+    cancel: &CancellationToken,
+    mut on_delay: impl FnMut(Duration),
+) -> Result<serde_json::Value, EngineError> {
     for attempt in 0..3u32 {
-        let response = tokio::select! { biased; _ = cancel.cancelled() => return Err(EngineError::Cancelled), r = client.get(url.clone()).send() => r.map_err(EngineError::Network)? };
+        let next = request
+            .try_clone()
+            .ok_or_else(|| EngineError::Invalid("JSON request cannot be retried".into()))?;
+        let response = tokio::select! { biased; _ = cancel.cancelled() => return Err(EngineError::Cancelled), r = next.send() => r.map_err(EngineError::Network)? };
         let status = response.status();
         if status.as_u16() == 429 || status.is_server_error() {
             let explicit_delay = response
@@ -189,6 +202,7 @@ pub async fn json(
                 .and_then(|s| retry_after(s, SystemTime::now()));
             let delay = explicit_delay
                 .unwrap_or_else(|| Duration::from_secs((1 << attempt) + rand::random_range(0..=1)));
+            on_delay(delay);
             // Do not retry sooner than a long Retry-After; surface it to the caller.
             if delay > Duration::from_secs(30) || attempt == 2 {
                 if explicit_delay.is_some() || status.as_u16() == 429 {

@@ -25,6 +25,17 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends pkg-config libdbus-1-dev dbus gnome-keyring libglib2.0-bin
       - name: Toolchain
         run: rustup toolchain install stable --profile minimal --component rustfmt --component clippy
+      - name: Preserve hosted formatter patch
+        shell: bash
+        run: |
+          cargo fmt --all
+          git diff --binary -- src tests > hosted-format.patch
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: hosted-format-${{ runner.os }}
+          path: hosted-format.patch
+      - name: Require committed formatting
+        run: git diff --exit-code -- src tests
       - run: cargo fmt --all --check
       - name: Verify provider documentation against recorded evidence
         shell: bash
