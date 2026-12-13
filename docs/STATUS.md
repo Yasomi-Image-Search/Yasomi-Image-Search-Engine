@@ -2,15 +2,17 @@
 
 The implemented shared Engine and public-provider controls do not establish completion of the full ecosystem specification. Client features, current-source packages and matched measurements remain separate gates.
 
-## Current hosted checkpoint, 2026-12-12
+## Current hosted checkpoint, 2026-12-13
 
 All further builds, tests, formatters, GUI runs and benchmarks use hosted GitHub Actions. Local source edits and lightweight Git/Actions coordination are permitted. The historical local results below do not change that policy.
+
+Program `c5dc8e1caab4ac143f0fc38a6947b89539628049` passed full [49154245612](https://github.com/Yasomi-Image-Search/Yasomi-Image-Search-Engine/actions/runs/49154245612) and was normally fast-forwarded to main: 78 Windows/80 Linux unit tests, one recorded-response integration test per platform, explicit real OS-vault lifecycle tests, strict Clippy, formatting, release builds, dependency audits and secret scanning. The account GET path now preserves Retry-After headers, authorization on retries and cancellable provider cooldowns across client/account replacement. No dependencies or bridge API shapes changed. See [the account transport scope and regressions](PINTEREST.md).
 
 Program and lock source `90681c3527c982270c5d6ba9aed0256562ef2100` passed the complete [48635758691](https://github.com/Yasomi-Image-Search/Yasomi-Image-Search-Engine/actions/runs/48635758691) Windows/Linux gate: 75 Windows and 77 Linux unit tests, one recorded-response integration test on each platform, explicit real OS-vault lifecycle tests, strict Clippy, formatting, release builds, dependency audits and secret scanning. The log records hosted stable Rust 1.100.1; the separate structural lock resolver used Cargo 1.99.1. The declared minimum compiler version is not a separately verified result.
 
 That source includes cancellation-owned search replacement, Android exclusive publication, atomic optional Store collection writes, and the reviewed Serde/core/derive 1.0.230 triplet. [Serde curation](SERDE_CURATION.md) records exact checksums and the zero-unrelated-change resolver guard. The optional `Store::add_to_collection` transaction was independently qualified at `007b4e4876491e552479abbf9918be749d5d712e` in [48565211379](https://github.com/Yasomi-Image-Search/Yasomi-Image-Search-Engine/actions/runs/48565211379): failure to link an invalid collection cannot overwrite an existing favorite or create a new favorite; a valid collection commits both records. Current graphical clients use their own storage controllers, so this library regression is not presented as client persistence proof.
 
-Documentation-only follow-ups do not require changing the tested Engine906 pins in clients. Their exact application gates, final centralized packages, complete platform dependency notices and matched measurements remain separate requirements in the [ecosystem ledger](https://github.com/Yasomi-Image-Search/.github/blob/main/REQUIREMENTS.md).
+The earlier documentation-only follow-ups did not require changing Engine906 pins. The new account program fix requires clients to qualify an updated exact pin to c5dc8e1; documentation-only follow-ups to that program do not require another repin. Exact application gates, final centralized packages, complete platform dependency notices and matched measurements remain separate requirements in the [ecosystem ledger](https://github.com/Yasomi-Image-Search/.github/blob/main/REQUIREMENTS.md).
 
 ### Android publication qualification
 
