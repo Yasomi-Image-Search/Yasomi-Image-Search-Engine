@@ -44,6 +44,27 @@ jobs:
           git diff --exit-code -- PROVIDERS.md
       - run: cargo clippy --workspace --all-targets --all-features --locked -- -D warnings
       - run: cargo test --workspace --all-features --locked
+      - name: Export actual provider capabilities
+        shell: bash
+        run: |
+          cargo run --all-features --locked --bin yasomi -- providers > registry-runtime.json
+          git rev-parse HEAD > registry-runtime-source.txt
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: provider-registry-${{ runner.os }}
+          path: |
+            registry-runtime.json
+            registry-runtime-source.txt
+      - name: Bind documented registry to native capabilities
+        shell: bash
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          recorded = json.loads(Path('registry.json').read_text(encoding='utf-8-sig'))
+          actual = json.loads(Path('registry-runtime.json').read_text(encoding='utf-8-sig'))
+          assert actual == recorded, 'Native provider capabilities changed; regenerate registry.json and PROVIDERS.md from this source'
+          PY
       - name: Opt-in live public providers
         if: runner.os == 'Linux' && inputs.live_providers == true
         timeout-minutes: 5
