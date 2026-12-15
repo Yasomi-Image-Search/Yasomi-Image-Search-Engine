@@ -11,6 +11,14 @@ use tokio::{
 };
 use tokio_util::sync::CancellationToken;
 
+fn search_spacing(provider: &str) -> Duration {
+    match provider {
+        // The published API limit is 45 calls/minute, before server-directed backoff.
+        "wallhaven" => Duration::from_millis(1400),
+        _ => Duration::from_secs(1),
+    }
+}
+
 #[derive(Clone)]
 pub struct Engine {
     client: reqwest::Client,
@@ -122,7 +130,7 @@ impl Engine {
                 return Err(EngineError::Unavailable("provider requested an unrepresentable cooldown; restart the engine before retrying".into()));
             };
             if allowed <= Instant::now() {
-                *next = Some(Instant::now() + Duration::from_secs(1));
+                *next = Some(Instant::now() + search_spacing(id));
                 break;
             }
             drop(next);
@@ -192,6 +200,12 @@ pub fn filter(results: &mut Vec<Media>, r: &SearchRequest) {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn wallhaven_admission_spacing_stays_below_published_minute_limit() {
+        let minute = Duration::from_secs(60).as_millis();
+        let requests = 1 + minute / search_spacing("wallhaven").as_millis();
+        assert!(requests <= 45, "search admissions exceeded the published rate");
+    }
     #[tokio::test]
     async fn provider_cooldown_survives_later_requests_and_can_be_cancelled() {
         let engine = Engine::new().unwrap();
