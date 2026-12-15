@@ -1,6 +1,6 @@
 # Provider integration decisions
 
-Reviewed 2026-12-01–02. These are engineering integration decisions, not a transfer of third-party artwork ownership. Current terms must be rechecked before a release. The registry and PROVIDERS.md distinguish implemented adapters from credentials or browser access.
+Initial review 2026-12-01–02; the [2026-12-15 revalidation](PROVIDER_REVIEW_2026-12-15.md) records readable sources and unresolved fetches separately. These are engineering integration decisions, not a transfer of third-party artwork ownership. Current terms must be rechecked before a release. The registry and PROVIDERS.md distinguish implemented adapters from credentials or browser access.
 
 | Provider | Official reference | Decision |
 | --- | --- | --- |

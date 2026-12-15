@@ -204,7 +204,10 @@ mod tests {
     fn wallhaven_admission_spacing_stays_below_published_minute_limit() {
         let minute = Duration::from_secs(60).as_millis();
         let requests = 1 + minute / search_spacing("wallhaven").as_millis();
-        assert!(requests <= 45, "search admissions exceeded the published rate");
+        assert!(
+            requests <= 45,
+            "search admissions exceeded the published rate"
+        );
     }
     #[tokio::test]
     async fn provider_cooldown_survives_later_requests_and_can_be_cancelled() {
