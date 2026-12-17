@@ -11,7 +11,9 @@ pub fn parse(v: &Value) -> Result<Vec<Media>, EngineError> {
                         .all(|byte| byte.is_ascii_alphanumeric() || matches!(byte, b'-' | b'_'))
             })
             .unwrap_or("unknown");
-        return Err(EngineError::Invalid(format!("Wikimedia API error ({code})")));
+        return Err(EngineError::Invalid(format!(
+            "Wikimedia API error ({code})"
+        )));
     }
     let Some(rows) = v["query"]["pages"].as_object() else {
         return Ok(vec![]);
