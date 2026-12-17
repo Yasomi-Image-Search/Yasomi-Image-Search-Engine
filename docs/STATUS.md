@@ -2,7 +2,13 @@
 
 The implemented shared Engine and public-provider controls do not establish completion of the full ecosystem specification. Client features, current-source packages and matched measurements remain separate gates.
 
-## Current hosted checkpoint, 2026-12-13
+## Current hosted checkpoint, 2026-12-17
+
+The final client Engine pin is program `a22a441418cd8b27371f9e2d1c976ee7eb963c04`. Full hosted checks passed on Windows and Linux with 79 and 81 unit tests respectively, one recorded-response integration test per operating system, real OS-vault checks, release builds, dependency audits, and exact comparison of the native provider registry with all 30 documented entries. Its Wallhaven search admission spacing uses the documented per-minute limit. [Engine program checks](https://github.com/Yasomi-Image-Search/Yasomi-Image-Search-Engine/actions/runs/49542362814)
+
+The opt-in hosted Linux live-provider step on that same program passed all eleven public adapters in 8.29 seconds on 2026-12-17. Each adapter returned at least one normalized result and no provider errors for its recorded query. This measures the test duration under a single hosted network condition. Rated providers used safe-only requests and unrated archival providers used the explicit unrated option. [Run and artifact](https://github.com/Yasomi-Image-Search/Yasomi-Image-Search-Engine/actions/runs/50033241044) · [Recorded queries and exact source](live-provider-evidence.json)
+
+## Earlier hosted checkpoint, 2026-12-13
 
 All further builds, tests, formatters, GUI runs and benchmarks use hosted GitHub Actions. Local source edits and lightweight Git/Actions coordination are permitted. The historical local results below do not change that policy.
 
@@ -29,7 +35,7 @@ Engine main `18737bf` passed full Windows/Linux, audit, secret and temporary Win
 
 Client GUI behavior, final package lifecycle and equivalent client benchmarks remain independent gates. Approved account/provider credentials and production signing are still unavailable; no live Pinterest or production release claim is made. See [SECURITY.md](SECURITY.md) for precise dependency and threat-model evidence.
 
-The opt-in hosted Linux live-provider step at exact source `bf6ae7d887e7beea44c539b640a3a5e20a756800` in [49343681300](https://github.com/Yasomi-Image-Search/Yasomi-Image-Search-Engine/actions/runs/49343681300) passed all eleven public adapters in 17.03 seconds on 2026-12-14. This source has the same program and lock as the qualified C5 client pin, including the shared HTTP helper change. Every adapter returned no provider errors and at least one normalized result. This is measured test duration, not a client benchmark. [Recorded evidence](live-provider-evidence.json) identifies the exact revision, queries, test and log artifact. Rated providers use safe-only requests; archival providers use the explicit unrated option. The provider matrix reports success only for adapters named in this evidence, so enabling a future adapter cannot manufacture a successful live-test date. This completed live step is separate from the overall run and graphical client/package qualification.
+The earlier opt-in hosted Linux live-provider step at exact source `bf6ae7d887e7beea44c539b640a3a5e20a756800` passed all eleven public adapters in 17.03 seconds on 2026-12-14. That source had the same program and lock as the C5 client pin, including the shared HTTP helper change. [Earlier hosted check](https://github.com/Yasomi-Image-Search/Yasomi-Image-Search-Engine/actions/runs/49343681300)
 
 Main `e4a02bb` also passed complete Windows/Linux/release/audit/secret checks in run 48129396574. Its test-only change enables the existing credential lifecycle regression on Linux, and the isolated real GNOME Keyring/Secret Service test passed. The `linux-vault-evidence` log proves exactly one test executed; a zero-test match cannot pass the helper. At that earlier checkpoint, client program pin `2fd98de` remained unchanged because those changes affected tests, CI and documentation; newer publication and cancellation revisions are described above. macOS vault execution and approved live account access are still unverified.
 
