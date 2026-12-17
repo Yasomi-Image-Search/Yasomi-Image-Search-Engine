@@ -1,7 +1,17 @@
 use super::*;
 pub fn parse(v: &Value) -> Result<Vec<Media>, EngineError> {
-    if v.get("error").is_some() {
-        return Err(EngineError::Invalid("Wikimedia API error".into()));
+    if let Some(error) = v.get("error") {
+        let code = error["code"]
+            .as_str()
+            .filter(|code| {
+                !code.is_empty()
+                    && code.len() <= 80
+                    && code
+                        .bytes()
+                        .all(|byte| byte.is_ascii_alphanumeric() || matches!(byte, b'-' | b'_'))
+            })
+            .unwrap_or("unknown");
+        return Err(EngineError::Invalid(format!("Wikimedia API error ({code})")));
     }
     let Some(rows) = v["query"]["pages"].as_object() else {
         return Ok(vec![]);
@@ -77,6 +87,9 @@ mod tests {
     }
     #[test]
     fn api_error_is_not_empty_success() {
-        assert!(parse(&serde_json::json!({"error":{"code":"bad"}})).is_err());
+        let error = parse(&serde_json::json!({"error":{"code":"bad","info":"raw data"}}))
+            .unwrap_err()
+            .to_string();
+        assert!(error.ends_with("Wikimedia API error (bad)"));
     }
 }

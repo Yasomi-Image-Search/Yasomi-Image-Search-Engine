@@ -17,6 +17,7 @@ fn recorded_public_api_responses_parse() {
 async fn live_provider_searches() {
     use yasomi_engine::{CancellationToken, Engine, SearchRequest};
     let e = Engine::new().unwrap();
+    let mut failures = Vec::new();
     for (id, query) in [
         ("openverse", "moon"),
         ("nasa", "moon"),
@@ -41,8 +42,17 @@ async fn live_provider_searches() {
             ),
             excluded_tags: vec![],
         };
-        let response = e.search(r, CancellationToken::new()).await.unwrap();
-        assert!(response.errors.is_empty(), "{id}: {:?}", response.errors);
-        assert!(!response.results.is_empty(), "{id}: empty results");
+        let outcome = match e.search(r, CancellationToken::new()).await {
+            Ok(response) if !response.errors.is_empty() => format!("{:?}", response.errors),
+            Ok(response) if response.results.is_empty() => "empty results".into(),
+            Ok(response) => {
+                println!("{id}: {} results", response.results.len());
+                continue;
+            }
+            Err(error) => error.to_string(),
+        };
+        println!("{id}: {outcome}");
+        failures.push(id);
     }
+    assert!(failures.is_empty(), "Public searches failed: {failures:?}");
 }
