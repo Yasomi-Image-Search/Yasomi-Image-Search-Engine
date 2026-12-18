@@ -6,7 +6,7 @@ Registry snapshot: 2026-12-02. Credential status does not mean an adapter exists
 | --- | --- | --- | --- | --- |
 | [Pinterest](https://www.pinterest.com) | Requires developer approval | No | Approved OAuth app and separate confidential authentication service required | Not tested |
 | [Tumblr](https://www.tumblr.com) | Requires API key | No | Registered application key required; native adapter pending, external browser available | Not tested |
-| [Flickr](https://www.flickr.com) | Requires API key | No | API integration pending credentials | Not tested |
+| [Flickr (via Openverse)](https://www.flickr.com) | Openly licensed catalog | Yes | Searches Flickr images indexed by Openverse without a Flickr account | Not tested |
 | [Pixiv](https://www.pixiv.net) | Browser only | No | No unapproved private API or session-cookie access | Not tested |
 | [Safebooru](https://safebooru.org) | Experimental | Yes | Public API search; known safe ratings enforced; downloads disabled without reusable license | [2026-12-17 hosted Rust smoke](https://github.com/Yasomi-Image-Search/Yasomi-Image-Search-Engine/actions/runs/50033241044) |
 | [Danbooru](https://danbooru.donmai.us) | Requires account | No | Official client guidance requests an identifying Danbooru user ID; no account identity configured, external browser only | Not tested |
@@ -32,7 +32,7 @@ Registry snapshot: 2026-12-02. Credential status does not mean an adapter exists
 | [Internet Archive](https://archive.org) | Experimental | Yes | Image-item search and preview; unrated content hidden in safe-only mode; original-file downloads not enabled | [2026-12-17 hosted Rust smoke](https://github.com/Yasomi-Image-Search/Yasomi-Image-Search-Engine/actions/runs/50033241044) |
 | [The Metropolitan Museum of Art](https://www.metmuseum.org) | Experimental | Yes | v1.1 paginated search; public-domain objects with images only; unrated content hidden in safe-only mode | [2026-12-17 hosted Rust smoke](https://github.com/Yasomi-Image-Search/Yasomi-Image-Search-Engine/actions/runs/50033241044) |
 | [Art Institute of Chicago](https://www.artic.edu) | Experimental | Yes | Public-domain images only; unrated images hidden by safe-only mode | [2026-12-17 hosted Rust smoke](https://github.com/Yasomi-Image-Search/Yasomi-Image-Search-Engine/actions/runs/50033241044) |
-| [Smithsonian Open Access](https://www.si.edu) | Requires API key | No | API key required; adapter pending | Not tested |
+| [Smithsonian (via Openverse)](https://www.si.edu) | Openly licensed catalog | Yes | Searches indexed images from Air and Space, American Art, and Natural History | Not tested |
 | [NASA Image and Video Library](https://images.nasa.gov) | Experimental | Yes | Unrated images hidden by safe-only mode; source usage rules apply | [2026-12-17 hosted Rust smoke](https://github.com/Yasomi-Image-Search/Yasomi-Image-Search-Engine/actions/runs/50033241044) |
 
 ## Verified official implementation references

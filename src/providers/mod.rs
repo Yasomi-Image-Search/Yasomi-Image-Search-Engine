@@ -68,11 +68,11 @@ pub fn registry() -> Vec<ProviderInfo> {
         ),
         (
             "flickr",
-            "Flickr",
+            "Flickr (via Openverse)",
             "Photography",
-            "Requires API key",
+            "Openly licensed catalog",
             "https://www.flickr.com",
-            "API integration pending credentials",
+            "Searches Flickr images indexed by Openverse without a Flickr account",
         ),
         (
             "pixiv",
@@ -276,11 +276,11 @@ pub fn registry() -> Vec<ProviderInfo> {
         ),
         (
             "smithsonian",
-            "Smithsonian Open Access",
+            "Smithsonian (via Openverse)",
             "Open media",
-            "Requires API key",
+            "Openly licensed catalog",
             "https://www.si.edu",
-            "API key required; adapter pending",
+            "Searches indexed images from Air and Space, American Art, and Natural History",
         ),
         (
             "nasa",
@@ -304,26 +304,30 @@ pub fn registry() -> Vec<ProviderInfo> {
             capabilities:Capabilities{
                 search:supports_native_search(id),
                 pagination:supports_native_search(id),
-                trending:false,details:false,tags:matches!(id,"openverse"|"nasa"|"safebooru"|"wallhaven"|"met"|"yandere"|"konachan"),artist_profiles:false,
+                trending:false,details:false,tags:indexed_subset(id)||matches!(id,"openverse"|"nasa"|"safebooru"|"wallhaven"|"met"|"yandere"|"konachan"),artist_profiles:false,
                 account_authentication:id=="pinterest",account_collections:id=="pinterest",
             },
             policy:ProviderPolicy{
                 cache_search_thumbnails:reviewed_public_storage(id),
                 store_public_metadata:reviewed_public_storage(id),
-                unified_grid:reviewed_public_storage(id),
+                unified_grid:reviewed_public_storage(id) && !indexed_subset(id),
             },
-            aggregation: if id == "giphy" {
-                "dedicated_section"
-            } else {
-                "unified"
+            aggregation: match id {
+                "giphy" => "dedicated_section",
+                id if indexed_subset(id) => "indexed_subset",
+                _ => "unified",
             },
         },
     )
     .collect()
 }
 
+pub(crate) fn indexed_subset(id: &str) -> bool {
+    matches!(id, "flickr" | "smithsonian")
+}
+
 fn supports_native_search(id: &str) -> bool {
-    matches!(
+    indexed_subset(id) || matches!(
         id,
         "openverse"
             | "wikimedia"
@@ -341,7 +345,7 @@ fn supports_native_search(id: &str) -> bool {
 
 // Enabling search must not implicitly grant aggregation or persistence rights.
 fn reviewed_public_storage(id: &str) -> bool {
-    matches!(
+    indexed_subset(id) || matches!(
         id,
         "openverse"
             | "wikimedia"
@@ -414,6 +418,7 @@ pub async fn search(
 ) -> Result<(Vec<Media>, Option<u32>), EngineError> {
     match id {
         "openverse" => openverse::search(client, request, cancel).await,
+        "flickr" | "smithsonian" => openverse::search_source(client, id, request, cancel).await,
         "nasa" => nasa::search(client, request, cancel).await,
         "artic" => artic::search(client, request, cancel).await,
         "wikimedia" => wikimedia::search(client, request, cancel).await,

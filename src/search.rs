@@ -15,7 +15,17 @@ fn search_spacing(provider: &str) -> Duration {
     match provider {
         // The published API limit is 45 calls/minute, before server-directed backoff.
         "wallhaven" => Duration::from_millis(1400),
+        // All searches through the anonymous Openverse API share this interval.
+        "openverse" => Duration::from_millis(3100),
         _ => Duration::from_secs(1),
+    }
+}
+
+fn search_gate(provider: &str) -> &str {
+    if providers::indexed_subset(provider) {
+        "openverse"
+    } else {
+        provider
     }
 }
 
@@ -32,6 +42,7 @@ impl Engine {
             gates: Arc::new(
                 providers::registry()
                     .into_iter()
+                    .filter(|p| !providers::indexed_subset(p.id))
                     .map(|p| (p.id.into(), AsyncMutex::new(Some(Instant::now()))))
                     .collect(),
             ),
@@ -120,9 +131,10 @@ impl Engine {
             key,
             lease,
         };
+        let upstream = search_gate(id);
         let gate = self
             .gates
-            .get(id)
+            .get(upstream)
             .ok_or_else(|| EngineError::Unavailable(id.into()))?;
         loop {
             let mut next = tokio::select! { _=c.cancelled()=>return Err(EngineError::Cancelled), g=gate.lock()=>g };
@@ -130,7 +142,7 @@ impl Engine {
                 return Err(EngineError::Unavailable("provider requested an unrepresentable cooldown; restart the engine before retrying".into()));
             };
             if allowed <= Instant::now() {
-                *next = Some(Instant::now() + search_spacing(id));
+                *next = Some(Instant::now() + search_spacing(upstream));
                 break;
             }
             drop(next);
@@ -146,7 +158,7 @@ impl Engine {
         result
     }
     async fn cooldown(&self, id: &str, seconds: u64) {
-        if let Some(gate) = self.gates.get(id) {
+        if let Some(gate) = self.gates.get(search_gate(id)) {
             let mut next = gate.lock().await;
             let deadline = Instant::now().checked_add(Duration::from_secs(seconds));
             *next = match (*next, deadline) {
@@ -226,6 +238,20 @@ mod tests {
         engine.cooldown("nasa", u64::MAX).await;
         assert!(engine.gates["nasa"].lock().await.is_none());
     }
+    #[tokio::test]
+    async fn indexed_scopes_share_the_openverse_cooldown() {
+        let engine = Engine::new().unwrap();
+        engine.cooldown("flickr", 120).await;
+        let request = request();
+        for id in ["openverse", "smithsonian"] {
+            let cancel = CancellationToken::new();
+            let mut search = std::pin::pin!(engine.one(id, &request, &cancel));
+            assert!(futures_util::poll!(search.as_mut()).is_pending());
+            cancel.cancel();
+            assert!(matches!(search.await, Err(EngineError::Cancelled)));
+        }
+    }
+
     #[tokio::test]
     async fn cancelled_search_can_be_replaced_before_its_future_is_dropped() {
         let engine = Engine::new().unwrap();

@@ -51,26 +51,26 @@
   },
   {
     "id": "flickr",
-    "name": "Flickr",
+    "name": "Flickr (via Openverse)",
     "category": "Photography",
-    "status": "Requires API key",
+    "status": "Openly licensed catalog",
     "homepage": "https://www.flickr.com",
-    "search": false,
-    "aggregation": "unified",
-    "note": "API integration pending credentials",
+    "search": true,
+    "aggregation": "indexed_subset",
+    "note": "Searches Flickr images indexed by Openverse without a Flickr account",
     "capabilities": {
-      "search": false,
-      "pagination": false,
+      "search": true,
+      "pagination": true,
       "trending": false,
       "details": false,
-      "tags": false,
+      "tags": true,
       "artist_profiles": false,
       "account_authentication": false,
       "account_collections": false
     },
     "policy": {
-      "cache_search_thumbnails": false,
-      "store_public_metadata": false,
+      "cache_search_thumbnails": true,
+      "store_public_metadata": true,
       "unified_grid": false
     }
   },
@@ -701,26 +701,26 @@
   },
   {
     "id": "smithsonian",
-    "name": "Smithsonian Open Access",
+    "name": "Smithsonian (via Openverse)",
     "category": "Open media",
-    "status": "Requires API key",
+    "status": "Openly licensed catalog",
     "homepage": "https://www.si.edu",
-    "search": false,
-    "aggregation": "unified",
-    "note": "API key required; adapter pending",
+    "search": true,
+    "aggregation": "indexed_subset",
+    "note": "Searches indexed images from Air and Space, American Art, and Natural History",
     "capabilities": {
-      "search": false,
-      "pagination": false,
+      "search": true,
+      "pagination": true,
       "trending": false,
       "details": false,
-      "tags": false,
+      "tags": true,
       "artist_profiles": false,
       "account_authentication": false,
       "account_collections": false
     },
     "policy": {
-      "cache_search_thumbnails": false,
-      "store_public_metadata": false,
+      "cache_search_thumbnails": true,
+      "store_public_metadata": true,
       "unified_grid": false
     }
   },
