@@ -1,10 +1,10 @@
 {
-  "date": "2026-12-17",
-  "source_commit": "a22a441418cd8b27371f9e2d1c976ee7eb963c04",
-  "run": "https://github.com/Yasomi-Image-Search/Yasomi-Image-Search-Engine/actions/runs/50033241044",
+  "date": "2026-12-18",
+  "source_commit": "f4fd07004772087086cad16a0079f4366600c962",
+  "run": "https://github.com/Yasomi-Image-Search/Yasomi-Image-Search-Engine/actions/runs/50389818946",
   "artifact": "live-provider-evidence",
   "test": "provider_fixtures::live_provider_searches",
-  "test_duration_seconds": 8.29,
+  "test_duration_seconds": 8.70,
   "measurement": "One hosted Linux provider-liveness test, not a client benchmark",
   "queries": {
     "openverse": "moon",
@@ -17,7 +17,9 @@
     "met": "sunflowers",
     "yandere": "landscape",
     "konachan": "landscape",
-    "lemmy": "landscape"
+    "lemmy": "landscape",
+    "flickr": "moon",
+    "smithsonian": "moon"
   },
   "assertions": "Every listed provider returned no provider errors and at least one normalized result. Rated providers used safe_only; archival providers without ratings used the explicit unrated test option."
 }
