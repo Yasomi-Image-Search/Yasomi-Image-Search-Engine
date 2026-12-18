@@ -88,7 +88,8 @@ pub(super) async fn search_source(
         .append_pair("page_size", "20")
         .append_pair("mature", if r.safe_only { "false" } else { "true" });
     if let Some(sources) = sources(provider) {
-        url.query_pairs_mut().append_pair("source", &sources.join(","));
+        url.query_pairs_mut()
+            .append_pair("source", &sources.join(","));
     }
     let v = network::json(client, url, c).await?;
     let next = if v["page_count"]

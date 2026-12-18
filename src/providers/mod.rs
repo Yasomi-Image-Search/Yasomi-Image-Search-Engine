@@ -310,7 +310,7 @@ pub fn registry() -> Vec<ProviderInfo> {
             policy:ProviderPolicy{
                 cache_search_thumbnails:reviewed_public_storage(id),
                 store_public_metadata:reviewed_public_storage(id),
-                unified_grid:reviewed_public_storage(id) && !indexed_subset(id),
+                unified_grid:reviewed_public_storage(id),
             },
             aggregation: match id {
                 "giphy" => "dedicated_section",
@@ -327,38 +327,40 @@ pub(crate) fn indexed_subset(id: &str) -> bool {
 }
 
 fn supports_native_search(id: &str) -> bool {
-    indexed_subset(id) || matches!(
-        id,
-        "openverse"
-            | "wikimedia"
-            | "artic"
-            | "nasa"
-            | "safebooru"
-            | "wallhaven"
-            | "archive"
-            | "met"
-            | "yandere"
-            | "konachan"
-            | "lemmy"
-    )
+    indexed_subset(id)
+        || matches!(
+            id,
+            "openverse"
+                | "wikimedia"
+                | "artic"
+                | "nasa"
+                | "safebooru"
+                | "wallhaven"
+                | "archive"
+                | "met"
+                | "yandere"
+                | "konachan"
+                | "lemmy"
+        )
 }
 
 // Enabling search must not implicitly grant aggregation or persistence rights.
 fn reviewed_public_storage(id: &str) -> bool {
-    indexed_subset(id) || matches!(
-        id,
-        "openverse"
-            | "wikimedia"
-            | "artic"
-            | "nasa"
-            | "safebooru"
-            | "wallhaven"
-            | "archive"
-            | "met"
-            | "yandere"
-            | "konachan"
-            | "lemmy"
-    )
+    indexed_subset(id)
+        || matches!(
+            id,
+            "openverse"
+                | "wikimedia"
+                | "artic"
+                | "nasa"
+                | "safebooru"
+                | "wallhaven"
+                | "archive"
+                | "met"
+                | "yandere"
+                | "konachan"
+                | "lemmy"
+        )
 }
 
 pub fn text(v: &Value, key: &str) -> Option<String> {

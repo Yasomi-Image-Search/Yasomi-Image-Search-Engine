@@ -71,7 +71,7 @@
     "policy": {
       "cache_search_thumbnails": true,
       "store_public_metadata": true,
-      "unified_grid": false
+      "unified_grid": true
     }
   },
   {
@@ -721,7 +721,7 @@
     "policy": {
       "cache_search_thumbnails": true,
       "store_public_metadata": true,
-      "unified_grid": false
+      "unified_grid": true
     }
   },
   {

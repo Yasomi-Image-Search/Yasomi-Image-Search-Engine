@@ -40,7 +40,14 @@ async fn live_provider_searches() {
             page: 1,
             safe_only: matches!(
                 id,
-                "openverse" | "safebooru" | "wallhaven" | "yandere" | "konachan" | "lemmy" | "flickr" | "smithsonian"
+                "openverse"
+                    | "safebooru"
+                    | "wallhaven"
+                    | "yandere"
+                    | "konachan"
+                    | "lemmy"
+                    | "flickr"
+                    | "smithsonian"
             ),
             excluded_tags: vec![],
         };
