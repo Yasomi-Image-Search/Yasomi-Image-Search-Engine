@@ -220,20 +220,24 @@ mod tests {
     fn opting_into_unrated_archives_never_enables_mature_archive_results() {
         let mut request = request();
         request.safe_only = false;
-        let mut items = [ContentRating::Unknown, ContentRating::Sensitive, ContentRating::Explicit]
-            .into_iter()
-            .enumerate()
-            .map(|(index, rating)| {
-                let mut item = Media::empty(
-                    "nasa",
-                    index.to_string(),
-                    "Moon".into(),
-                    "https://example.org/moon".into(),
-                );
-                item.rating = rating;
-                item
-            })
-            .collect();
+        let mut items = [
+            ContentRating::Unknown,
+            ContentRating::Sensitive,
+            ContentRating::Explicit,
+        ]
+        .into_iter()
+        .enumerate()
+        .map(|(index, rating)| {
+            let mut item = Media::empty(
+                "nasa",
+                index.to_string(),
+                "Moon".into(),
+                "https://example.org/moon".into(),
+            );
+            item.rating = rating;
+            item
+        })
+        .collect();
         filter(&mut items, &request);
         assert_eq!(items.len(), 1);
         assert_eq!(items[0].rating, ContentRating::Unknown);
