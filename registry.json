@@ -7,6 +7,7 @@
     "homepage": "https://www.pinterest.com",
     "search": false,
     "aggregation": "unified",
+    "unrated_archive": false,
     "note": "Approved OAuth app and separate confidential authentication service required",
     "capabilities": {
       "search": false,
@@ -32,6 +33,7 @@
     "homepage": "https://www.tumblr.com",
     "search": false,
     "aggregation": "unified",
+    "unrated_archive": false,
     "note": "Registered application key required; native adapter pending, external browser available",
     "capabilities": {
       "search": false,
@@ -57,6 +59,7 @@
     "homepage": "https://www.flickr.com",
     "search": true,
     "aggregation": "indexed_subset",
+    "unrated_archive": false,
     "note": "Searches Flickr images indexed by Openverse without a Flickr account",
     "capabilities": {
       "search": true,
@@ -82,6 +85,7 @@
     "homepage": "https://www.pixiv.net",
     "search": false,
     "aggregation": "unified",
+    "unrated_archive": false,
     "note": "No unapproved private API or session-cookie access",
     "capabilities": {
       "search": false,
@@ -107,6 +111,7 @@
     "homepage": "https://safebooru.org",
     "search": true,
     "aggregation": "unified",
+    "unrated_archive": false,
     "note": "Public API search; known safe ratings enforced; downloads disabled without reusable license",
     "capabilities": {
       "search": true,
@@ -132,6 +137,7 @@
     "homepage": "https://danbooru.donmai.us",
     "search": false,
     "aggregation": "unified",
+    "unrated_archive": false,
     "note": "Official client guidance requests an identifying Danbooru user ID; no account identity configured, external browser only",
     "capabilities": {
       "search": false,
@@ -157,6 +163,7 @@
     "homepage": "https://gelbooru.com",
     "search": false,
     "aggregation": "unified",
+    "unrated_archive": false,
     "note": "Official DAPI account API key and user ID not configured; native adapter pending",
     "capabilities": {
       "search": false,
@@ -182,6 +189,7 @@
     "homepage": "https://yande.re",
     "search": true,
     "aggregation": "unified",
+    "unrated_archive": false,
     "note": "Public legacy API search; safe ratings enforced; uploader is not inferred as artist; downloads disabled without license",
     "capabilities": {
       "search": true,
@@ -207,6 +215,7 @@
     "homepage": "https://konachan.com",
     "search": true,
     "aggregation": "unified",
+    "unrated_archive": false,
     "note": "Public legacy API search; safe ratings enforced; original artist sources preserved; downloads disabled without license",
     "capabilities": {
       "search": true,
@@ -232,6 +241,7 @@
     "homepage": "https://www.deviantart.com",
     "search": false,
     "aggregation": "unified",
+    "unrated_archive": false,
     "note": "Registered public OAuth client and S256 PKCE required; native adapter pending",
     "capabilities": {
       "search": false,
@@ -257,6 +267,7 @@
     "homepage": "https://www.artstation.com",
     "search": false,
     "aggregation": "unified",
+    "unrated_archive": false,
     "note": "Use external browser; no anti-bot bypass",
     "capabilities": {
       "search": false,
@@ -282,6 +293,7 @@
     "homepage": "https://giphy.com",
     "search": false,
     "aggregation": "dedicated_section",
+    "unrated_archive": false,
     "note": "Not integrated: requires approved client-side requests and dedicated grid",
     "capabilities": {
       "search": false,
@@ -307,6 +319,7 @@
     "homepage": "https://klipy.com",
     "search": false,
     "aggregation": "unified",
+    "unrated_archive": false,
     "note": "Not integrated: approved key, original-order delivery, attribution, ads and measurement compliance required",
     "capabilities": {
       "search": false,
@@ -332,6 +345,7 @@
     "homepage": "https://tenor.com",
     "search": false,
     "aggregation": "unified",
+    "unrated_archive": false,
     "note": "API discontinued June 30, 2026; external website only",
     "capabilities": {
       "search": false,
@@ -357,6 +371,7 @@
     "homepage": "https://imgur.com",
     "search": false,
     "aggregation": "unified",
+    "unrated_archive": false,
     "note": "Approved API application needed; adapter pending",
     "capabilities": {
       "search": false,
@@ -382,6 +397,7 @@
     "homepage": "https://www.reddit.com",
     "search": false,
     "aggregation": "unified",
+    "unrated_archive": false,
     "note": "Authorized API access required; adapter pending",
     "capabilities": {
       "search": false,
@@ -407,6 +423,7 @@
     "homepage": "https://lemmy.world",
     "search": true,
     "aggregation": "unified",
+    "unrated_archive": false,
     "note": "lemmy.world API v3 instance; its terms require age 18+; image posts only; unknown rights disable downloads",
     "capabilities": {
       "search": true,
@@ -432,6 +449,7 @@
     "homepage": "https://wallhaven.cc",
     "search": true,
     "aggregation": "unified",
+    "unrated_archive": false,
     "note": "Anonymous SFW/sketchy API search; NSFW requires a key and is not enabled; downloads disabled without license",
     "capabilities": {
       "search": true,
@@ -457,6 +475,7 @@
     "homepage": "https://wall.alphacoders.com",
     "search": false,
     "aggregation": "unified",
+    "unrated_archive": false,
     "note": "Alpha Coders v4 account API key required for arbitrary searches; native adapter pending",
     "capabilities": {
       "search": false,
@@ -482,6 +501,7 @@
     "homepage": "https://unsplash.com",
     "search": false,
     "aggregation": "unified",
+    "unrated_archive": false,
     "note": "API guidelines prohibit unofficial clients and wallpaper apps; native integration needs explicit permission",
     "capabilities": {
       "search": false,
@@ -507,6 +527,7 @@
     "homepage": "https://www.pexels.com",
     "search": false,
     "aggregation": "unified",
+    "unrated_archive": false,
     "note": "API rules prohibit image-library and wallpaper app replication; native integration needs explicit permission",
     "capabilities": {
       "search": false,
@@ -532,6 +553,7 @@
     "homepage": "https://pixabay.com",
     "search": false,
     "aggregation": "unified",
+    "unrated_archive": false,
     "note": "API integration pending credentials",
     "capabilities": {
       "search": false,
@@ -557,6 +579,7 @@
     "homepage": "https://500px.com",
     "search": false,
     "aggregation": "unified",
+    "unrated_archive": false,
     "note": "Free public API closed in 2018; no authorized commercial integration configured",
     "capabilities": {
       "search": false,
@@ -582,6 +605,7 @@
     "homepage": "https://openverse.org",
     "search": true,
     "aggregation": "unified",
+    "unrated_archive": false,
     "note": "Anonymous API, conservative safe filter; preserve source attribution",
     "capabilities": {
       "search": true,
@@ -607,6 +631,7 @@
     "homepage": "https://commons.wikimedia.org",
     "search": true,
     "aggregation": "unified",
+    "unrated_archive": true,
     "note": "No content rating: hidden in safe-only mode; per-file license required",
     "capabilities": {
       "search": true,
@@ -632,6 +657,7 @@
     "homepage": "https://archive.org",
     "search": true,
     "aggregation": "unified",
+    "unrated_archive": true,
     "note": "Image-item search and preview; unrated content hidden in safe-only mode; original-file downloads not enabled",
     "capabilities": {
       "search": true,
@@ -657,6 +683,7 @@
     "homepage": "https://www.metmuseum.org",
     "search": true,
     "aggregation": "unified",
+    "unrated_archive": true,
     "note": "v1.1 paginated search; public-domain objects with images only; unrated content hidden in safe-only mode",
     "capabilities": {
       "search": true,
@@ -682,6 +709,7 @@
     "homepage": "https://www.artic.edu",
     "search": true,
     "aggregation": "unified",
+    "unrated_archive": true,
     "note": "Public-domain images only; unrated images hidden by safe-only mode",
     "capabilities": {
       "search": true,
@@ -707,6 +735,7 @@
     "homepage": "https://www.si.edu",
     "search": true,
     "aggregation": "indexed_subset",
+    "unrated_archive": false,
     "note": "Searches indexed images from Air and Space, American Art, and Natural History",
     "capabilities": {
       "search": true,
@@ -732,6 +761,7 @@
     "homepage": "https://images.nasa.gov",
     "search": true,
     "aggregation": "unified",
+    "unrated_archive": true,
     "note": "Unrated images hidden by safe-only mode; source usage rules apply",
     "capabilities": {
       "search": true,

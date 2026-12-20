@@ -201,7 +201,10 @@ impl Engine {
 pub fn filter(results: &mut Vec<Media>, r: &SearchRequest) {
     let excluded: HashSet<_> = r.excluded_tags.iter().map(|s| s.to_lowercase()).collect();
     results.retain(|m| {
-        (!r.safe_only || m.rating == ContentRating::Safe)
+        (m.rating == ContentRating::Safe
+            || (!r.safe_only
+                && (!providers::is_unrated_archive(&m.provider)
+                    || m.rating == ContentRating::Unknown)))
             && !m.tags.iter().any(|t| excluded.contains(&t.to_lowercase()))
             && network::public_https(&m.source_url).is_ok()
     });
@@ -212,6 +215,29 @@ pub fn filter(results: &mut Vec<Media>, r: &SearchRequest) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn opting_into_unrated_archives_never_enables_mature_archive_results() {
+        let mut request = request();
+        request.safe_only = false;
+        let mut items = [ContentRating::Unknown, ContentRating::Sensitive, ContentRating::Explicit]
+            .into_iter()
+            .enumerate()
+            .map(|(index, rating)| {
+                let mut item = Media::empty(
+                    "nasa",
+                    index.to_string(),
+                    "Moon".into(),
+                    "https://example.org/moon".into(),
+                );
+                item.rating = rating;
+                item
+            })
+            .collect();
+        filter(&mut items, &request);
+        assert_eq!(items.len(), 1);
+        assert_eq!(items[0].rating, ContentRating::Unknown);
+    }
     #[test]
     fn wallhaven_admission_spacing_stays_below_published_minute_limit() {
         let minute = Duration::from_secs(60).as_millis();

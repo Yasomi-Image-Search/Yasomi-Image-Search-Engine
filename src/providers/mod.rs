@@ -44,6 +44,7 @@ pub struct ProviderInfo {
     pub homepage: &'static str,
     pub search: bool,
     pub aggregation: &'static str,
+    pub unrated_archive: bool,
     pub note: &'static str,
     pub capabilities: Capabilities,
     pub policy: ProviderPolicy,
@@ -301,6 +302,7 @@ pub fn registry() -> Vec<ProviderInfo> {
             homepage,
             note,
             search: supports_native_search(id),
+            unrated_archive: is_unrated_archive(id),
             capabilities:Capabilities{
                 search:supports_native_search(id),
                 pagination:supports_native_search(id),
@@ -324,6 +326,10 @@ pub fn registry() -> Vec<ProviderInfo> {
 
 pub(crate) fn indexed_subset(id: &str) -> bool {
     matches!(id, "flickr" | "smithsonian")
+}
+
+pub fn is_unrated_archive(id: &str) -> bool {
+    matches!(id, "nasa" | "wikimedia" | "archive" | "artic" | "met")
 }
 
 fn supports_native_search(id: &str) -> bool {
