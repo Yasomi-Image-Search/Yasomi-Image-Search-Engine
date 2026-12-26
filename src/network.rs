@@ -85,6 +85,8 @@ pub fn client() -> Result<Client, EngineError> {
         .map_err(EngineError::Network)
 }
 
+const MEDIA_TIMEOUT: Duration = Duration::from_secs(40);
+
 /// Fetch remote media with public DNS pinning on every redirect hop.
 /// No provider credentials or cookies are sent to media hosts.
 pub async fn media_response(
@@ -111,7 +113,8 @@ pub async fn media_response(
             .redirect(reqwest::redirect::Policy::none())
             .resolve_to_addrs(host, &addresses)
             .connect_timeout(Duration::from_secs(8))
-            .timeout(Duration::from_secs(40))
+            // Idle limit only: a total limit would abort large downloads on slow links.
+            .read_timeout(MEDIA_TIMEOUT)
             .user_agent("Yasomi-Image-Search/0.1 (+https://github.com/Yasomi-Image-Search)")
             .build()
             .map_err(EngineError::Network)?;
@@ -148,7 +151,12 @@ pub async fn media_bytes(
     if max == 0 || max > 100 * 1024 * 1024 {
         return Err(EngineError::Invalid("invalid media byte budget".into()));
     }
-    bounded_bytes(media_response(raw, cancel).await?, max, cancel).await
+    // Previews hold a decode slot, so unlike downloads they keep a total limit.
+    tokio::time::timeout(MEDIA_TIMEOUT, async {
+        bounded_bytes(media_response(raw, cancel).await?, max, cancel).await
+    })
+    .await
+    .map_err(|_| EngineError::Invalid("media request timed out".into()))?
 }
 
 pub async fn bounded_bytes(

@@ -20,9 +20,20 @@ pub fn parse(v: &Value) -> Result<Vec<Media>, EngineError> {
     }).collect())
 }
 pub fn url(r: &SearchRequest) -> Result<url::Url, EngineError> {
+    // An unmatched delimiter breaks the query syntax and could escape the media filter.
+    let mut depth = 0;
+    let closed = r.query.chars().all(|c| {
+        depth += i32::from(c == '(') - i32::from(c == ')');
+        depth >= 0
+    });
+    let query = if closed && depth == 0 && r.query.matches('"').count() % 2 == 0 {
+        r.query.clone()
+    } else {
+        r.query.replace(['(', ')', '"'], " ")
+    };
     let mut u = network::public_https("https://archive.org/advancedsearch.php")?;
     u.query_pairs_mut()
-        .append_pair("q", &format!("({}) AND mediatype:image", r.query))
+        .append_pair("q", &format!("({query}) AND mediatype:image"))
         .append_pair("output", "json")
         .append_pair("rows", "24")
         .append_pair("page", &r.page.to_string())
@@ -50,6 +61,23 @@ pub async fn search(
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn unmatched_delimiters_cannot_break_the_query() {
+        let sent = |query: &str| {
+            let request = SearchRequest {
+                protocol_version: PROTOCOL_VERSION,
+                query: query.into(),
+                providers: vec!["archive".into()],
+                page: 1,
+                safe_only: false,
+                excluded_tags: vec![],
+            };
+            url(&request).unwrap().query_pairs().next().unwrap().1.into_owned()
+        };
+        assert_eq!(sent("(a OR b) \"c\""), "((a OR b) \"c\") AND mediatype:image");
+        assert_eq!(sent("a) OR (b"), "(a  OR  b) AND mediatype:image");
+        assert_eq!(sent("moon :("), "(moon : ) AND mediatype:image");
+    }
     #[test]
     fn text_items_and_unsafe_ids_are_rejected() {
         let v = serde_json::json!({"responseHeader":{"status":0},"response":{"docs":[{"identifier":"../escape","mediatype":"image"},{"identifier":"book","mediatype":"texts"},{"identifier":"image-id","mediatype":"image","title":"Public item"}]}});

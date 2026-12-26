@@ -61,8 +61,10 @@ fn parse_source(v: &Value, provider: &str) -> Result<Vec<Media>, EngineError> {
                 Some(true) => ContentRating::Sensitive,
                 None => ContentRating::Unknown,
             };
-            m.download_allowed =
-                m.original_url.is_some() && m.license.as_deref().is_some_and(reusable_license);
+            // Downloads are reviewed per provider; the indexed subsets are not admitted.
+            m.download_allowed = !indexed_subset(provider)
+                && m.original_url.is_some()
+                && m.license.as_deref().is_some_and(reusable_license);
             Some(m)
         })
         .collect())
@@ -133,7 +135,7 @@ mod tests {
     #[test]
     fn indexed_search_keeps_only_the_requested_source_and_preserves_credit() {
         let response = serde_json::json!({"results": [
-            {"id":"a","source":"flickr","foreign_landing_url":"https://www.flickr.com/photos/example/1","creator":"Creator","license":"by"},
+            {"id":"a","source":"flickr","foreign_landing_url":"https://www.flickr.com/photos/example/1","url":"https://example.org/a.jpg","creator":"Creator","license":"by"},
             {"id":"b","source":"wikimedia","foreign_landing_url":"https://commons.wikimedia.org/example"}
         ]});
         let media = parse_source(&response, "flickr").unwrap();
@@ -141,6 +143,7 @@ mod tests {
         assert_eq!(media[0].provider, "flickr");
         assert_eq!(media[0].author.as_deref(), Some("Creator"));
         assert_eq!(media[0].license.as_deref(), Some("by"));
+        assert!(!media[0].download_allowed);
         assert_eq!(parse(&response).unwrap().len(), 2);
     }
 }

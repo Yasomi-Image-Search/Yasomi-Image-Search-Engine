@@ -18,8 +18,11 @@ pub fn parse(v: &Value) -> Result<Vec<Media>, EngineError> {
     let Some(rows) = v["query"]["pages"].as_object() else {
         return Ok(vec![]);
     };
+    // Pages are keyed by page ID; the search rank is in each page's index.
+    let mut rows: Vec<_> = rows.values().collect();
+    rows.sort_by_key(|row| row["index"].as_u64().unwrap_or(u64::MAX));
     Ok(rows
-        .values()
+        .into_iter()
         .filter_map(|row| {
             let ii = row["imageinfo"].as_array()?.first()?;
             let mut m = Media::empty(
@@ -36,9 +39,9 @@ pub fn parse(v: &Value) -> Result<Vec<Media>, EngineError> {
             m.format = text(ii, "mime");
             m.published_at = text(ii, "timestamp");
             m.license = text(&ii["extmetadata"]["LicenseShortName"], "value");
-            m.author = text(&ii["extmetadata"]["Artist"], "value");
-            // Metadata can contain markup: clients display as plain text, never execute it.
-            m.attribution = text(&ii["extmetadata"]["Attribution"], "value");
+            // These two fields contain HTML; clients display plain text.
+            m.author = html_text(&ii["extmetadata"]["Artist"], "value");
+            m.attribution = html_text(&ii["extmetadata"]["Attribution"], "value");
             m.download_allowed =
                 m.license.as_deref().is_some_and(reusable_license) && m.original_url.is_some();
             Some(m)
@@ -78,6 +81,23 @@ mod tests {
             media[0].published_at.as_deref(),
             Some("2026-12-01T10:00:00Z")
         );
+    }
+    #[test]
+    fn search_rank_orders_pages_and_credits_are_plain_text() {
+        let page = |id: u32, index: u32, artist: &str| {
+            serde_json::json!({"pageid":id,"index":index,"title":format!("File {id}"),"imageinfo":[{
+                "descriptionurl":"https://example.org/a",
+                "extmetadata":{"Artist":{"value":artist}}
+            }]})
+        };
+        let response = serde_json::json!({"query":{"pages":{
+            "1": page(1, 2, "a < b &amp;lt; <br>c"),
+            "2": page(2, 1, "<a href=\"//example.org/u\" title=\"User\">Jane&nbsp;<b>D</b>oe</a>\n"),
+        }}});
+        let media = parse(&response).unwrap();
+        assert_eq!(media[0].id, "2");
+        assert_eq!(media[0].author.as_deref(), Some("Jane Doe"));
+        assert_eq!(media[1].author.as_deref(), Some("a < b &lt; c"));
     }
     #[test]
     fn handles_no_matches() {
