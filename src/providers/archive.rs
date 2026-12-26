@@ -72,9 +72,18 @@ mod tests {
                 safe_only: false,
                 excluded_tags: vec![],
             };
-            url(&request).unwrap().query_pairs().next().unwrap().1.into_owned()
+            url(&request)
+                .unwrap()
+                .query_pairs()
+                .next()
+                .unwrap()
+                .1
+                .into_owned()
         };
-        assert_eq!(sent("(a OR b) \"c\""), "((a OR b) \"c\") AND mediatype:image");
+        assert_eq!(
+            sent("(a OR b) \"c\""),
+            "((a OR b) \"c\") AND mediatype:image"
+        );
         assert_eq!(sent("a) OR (b"), "(a  OR  b) AND mediatype:image");
         assert_eq!(sent("moon :("), "(moon : ) AND mediatype:image");
     }
