@@ -51,6 +51,13 @@ pub fn parse_object(v: &Value) -> Result<Option<Media>, EngineError> {
     }
     Ok(Some(m))
 }
+/// The search index can list withdrawn objects; one 404 must not fail the page.
+fn listed_object(response: Result<Value, EngineError>) -> Result<Option<Media>, EngineError> {
+    match response {
+        Err(EngineError::Http(404)) => Ok(None),
+        response => parse_object(&response?),
+    }
+}
 pub fn url(r: &SearchRequest) -> Result<url::Url, EngineError> {
     let mut u =
         network::public_https("https://collectionapi.metmuseum.org/public/collection/v1.1/search")?;
@@ -89,9 +96,9 @@ pub async fn search(
             let u = network::public_https(&format!(
                 "https://collectionapi.metmuseum.org/public/collection/v1/objects/{id}"
             ))?;
-            parse_object(&network::json(client, u, c).await?)
+            listed_object(network::json(client, u, c).await)
         })
-        .buffer_unordered(4)
+        .buffered(4)
         .try_collect()
         .await?;
     let next = (total > r.page as u64 * 24 && r.page as u64 * 24 < 10_000).then_some(r.page + 1);
@@ -106,6 +113,18 @@ mod tests {
         let v = serde_json::from_str(include_str!("../../tests/live-evidence/met-object.json"))
             .unwrap();
         assert!(parse_object(&v).unwrap().is_none());
+    }
+    #[test]
+    fn withdrawn_object_is_skipped_but_other_failures_surface() {
+        assert!(
+            listed_object(Err(EngineError::Http(404)))
+                .unwrap()
+                .is_none()
+        );
+        assert!(matches!(
+            listed_object(Err(EngineError::Http(503))),
+            Err(EngineError::Http(503))
+        ));
     }
     #[test]
     fn public_domain_stays_unrated() {

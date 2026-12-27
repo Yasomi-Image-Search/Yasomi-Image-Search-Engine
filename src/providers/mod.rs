@@ -375,6 +375,52 @@ pub fn text(v: &Value, key: &str) -> Option<String> {
         .filter(|s| !s.is_empty())
         .map(str::to_owned)
 }
+/// Convert an HTML metadata value to the plain text that clients display.
+pub(crate) fn html_text(v: &Value, key: &str) -> Option<String> {
+    let html = text(v, key)?;
+    let mut plain = String::with_capacity(html.len());
+    let mut rest = html.as_str();
+    while let Some(start) = rest.find('<') {
+        plain.push_str(&rest[..start]);
+        let tag = &rest[start..];
+        let markup = tag[1..].starts_with(|c: char| c.is_ascii_alphabetic() || "/!".contains(c));
+        match tag.find('>').filter(|_| markup) {
+            Some(end) => {
+                // Block-level boundaries separate words; inline tags do not.
+                let name = tag[1..end]
+                    .trim_start_matches('/')
+                    .split(|c: char| !c.is_ascii_alphanumeric())
+                    .next()
+                    .unwrap_or("");
+                if ["br", "p", "div", "li", "td", "tr"]
+                    .iter()
+                    .any(|block| name.eq_ignore_ascii_case(block))
+                {
+                    plain.push(' ');
+                }
+                rest = &tag[end + 1..];
+            }
+            None => {
+                plain.push('<');
+                rest = &tag[1..];
+            }
+        }
+    }
+    plain.push_str(rest);
+    // Decode the ampersand last so an escaped entity is not decoded twice.
+    let plain = plain
+        .replace("&nbsp;", " ")
+        .replace("&#160;", " ")
+        .replace("&lt;", "<")
+        .replace("&gt;", ">")
+        .replace("&quot;", "\"")
+        .replace("&#34;", "\"")
+        .replace("&#39;", "'")
+        .replace("&#039;", "'")
+        .replace("&amp;", "&");
+    let plain = plain.split_whitespace().collect::<Vec<_>>().join(" ");
+    (!plain.is_empty()).then_some(plain)
+}
 pub fn number(v: &Value, key: &str) -> Option<u32> {
     v.get(key)?.as_u64()?.try_into().ok()
 }
