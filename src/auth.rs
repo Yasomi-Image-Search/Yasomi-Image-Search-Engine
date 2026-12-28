@@ -81,6 +81,21 @@ impl OAuthTransaction {
     }
 }
 
+#[cfg(any(target_os = "windows", target_os = "macos"))]
+use keyring::Entry as VaultEntry;
+#[cfg(target_os = "linux")]
+use keyring_core::Entry as VaultEntry;
+
+#[cfg(any(target_os = "windows", target_os = "macos"))]
+fn open_entry(service: &str, account: &str) -> keyring::Result<VaultEntry> {
+    VaultEntry::new(service, account)
+}
+#[cfg(target_os = "linux")]
+fn open_entry(service: &str, account: &str) -> keyring_core::Result<VaultEntry> {
+    use keyring_core::api::CredentialStoreApi;
+    dbus_secret_service_keyring_store::Store::new()?.build(service, account, None)
+}
+
 #[cfg(any(target_os = "windows", target_os = "linux", target_os = "macos"))]
 pub struct CredentialVault;
 #[cfg(any(target_os = "windows", target_os = "linux", target_os = "macos"))]
@@ -91,7 +106,7 @@ impl CredentialVault {
             .map_err(|_| EngineError::Invalid("credential storage unavailable".into()))
     }
 
-    fn entry(provider: &str, account: &str) -> Result<keyring::Entry, EngineError> {
+    fn entry(provider: &str, account: &str) -> Result<VaultEntry, EngineError> {
         if [provider, account].iter().any(|s| {
             s.is_empty()
                 || s.len() > 128
@@ -101,7 +116,7 @@ impl CredentialVault {
         }) {
             return Err(EngineError::Invalid("invalid credential namespace".into()));
         }
-        keyring::Entry::new(&format!("Yasomi/{provider}"), account)
+        open_entry(&format!("Yasomi/{provider}"), account)
             .map_err(|_| EngineError::Invalid("secure credential storage unavailable".into()))
     }
     pub fn set(provider: &str, account: &str, secret: &str) -> Result<(), EngineError> {
@@ -169,6 +184,22 @@ mod tests {
             }
         }
         let _cleanup = Cleanup(account.clone());
+        // Earlier releases also stored a `target` attribute; those logins must stay readable.
+        #[cfg(target_os = "linux")]
+        {
+            use keyring_core::api::CredentialStoreApi;
+            let target = std::collections::HashMap::from([("target", "default")]);
+            dbus_secret_service_keyring_store::Store::new()
+                .unwrap()
+                .build("Yasomi/vault-test", &account, Some(&target))
+                .unwrap()
+                .set_password("earlier-release-session")
+                .unwrap();
+            assert_eq!(
+                CredentialVault::get("vault-test", &account).unwrap(),
+                "earlier-release-session"
+            );
+        }
         let cancel = crate::CancellationToken::new();
         CredentialVault::set("vault-test", &account, "old-test-session").unwrap();
         let results = std::thread::scope(|scope| {
